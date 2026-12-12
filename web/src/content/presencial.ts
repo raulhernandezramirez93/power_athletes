@@ -1,5 +1,5 @@
 import type { Feature, ServiceCard, ServicePage, Step } from "@/types/content";
-import { pending } from "./media";
+import { pending, photos } from "./media";
 
 export const presencialServices: ServiceCard[] = [
   {
@@ -8,7 +8,7 @@ export const presencialServices: ServiceCard[] = [
     excerpt: "Planificación y seguimiento totalmente personalizados a tus objetivos, tu deporte y tu calendario.",
     href: "/presencial/individual/",
     ctaLabel: "Ver entrenamiento individual",
-    image: pending("Entrenador corrigiendo la técnica de un deportista", "Entrenador y deportista 1:1, corrección técnica en gimnasio."),
+    image: photos.individual,
   },
   {
     slug: "grupos",
@@ -16,7 +16,7 @@ export const presencialServices: ServiceCard[] = [
     excerpt: "Entrenamiento en grupos reducidos, con atención de calidad y un entorno competitivo que te impulsa.",
     href: "/presencial/grupos/",
     ctaLabel: "Ver entrenamiento en grupos",
-    image: pending("Grupo reducido de deportistas entrenando en el césped", "Grupo de 4–6 deportistas en la zona de césped."),
+    image: photos.grupos,
   },
   {
     slug: "evaluaciones",
@@ -24,7 +24,7 @@ export const presencialServices: ServiceCard[] = [
     excerpt: "Análisis de tus capacidades físicas para conocer tu punto de partida, detectar áreas de mejora y orientar tu plan.",
     href: "/presencial/evaluaciones/",
     ctaLabel: "Ver evaluaciones",
-    image: pending("Entrenador registrando datos de un test con una tablet", "Test de salto o sprint con registro de datos."),
+    image: photos.evaluaciones,
   },
 ];
 
@@ -42,14 +42,14 @@ export const facilities: ServiceCard[] = [
     title: "Zona de césped",
     excerpt: "Espacio para trabajo de velocidad, cambios de dirección, salto y acciones específicas.",
     href: "/presencial/",
-    image: pending("Zona de césped artificial del centro", "Plano general de la zona de césped, sin personas o con 1–2 al fondo.", "card"),
+    image: photos.instalaciones,
   },
   {
     slug: "fuerza",
     title: "Zona de fuerza",
     excerpt: "Racks, plataformas y material para el desarrollo de la fuerza y la potencia.",
     href: "/presencial/",
-    image: pending("Zona de fuerza con racks y discos", "Plano general de la zona de fuerza, racks alineados.", "card"),
+    image: photos.zonaFuerza,
   },
 ];
 

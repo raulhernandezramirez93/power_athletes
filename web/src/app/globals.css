@@ -1828,3 +1828,27 @@ ol {
   z-index: 1;
   background: var(--background);
 }
+
+.cta-final__media {
+  position: absolute;
+  inset: 0;
+}
+
+.cta-final__media .media {
+  height: 100%;
+}
+
+.cta-final__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 17, 20, 0.8);
+}
+
+.cta-final--image .container {
+  position: relative;
+}
+
+.cta-final--image::before {
+  z-index: 1;
+}

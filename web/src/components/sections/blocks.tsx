@@ -209,9 +209,22 @@ export function SplitContained({
   );
 }
 
-export function CtaFinal({ block, secondary }: { block: CtaBlock; secondary?: CtaBlock["cta"] }) {
+export function CtaFinal({
+  block,
+  secondary,
+  image,
+}: {
+  block: CtaBlock;
+  secondary?: CtaBlock["cta"];
+  image?: ServiceCard["image"];
+}) {
   return (
-    <section className="cta-final" aria-labelledby="cta-final-title">
+    <section className={`cta-final${image ? " cta-final--image" : ""}`} aria-labelledby="cta-final-title">
+      {image && (
+        <div className="cta-final__media" aria-hidden="true">
+          <Media image={{ ...image, alt: "" }} sizes="100vw" />
+        </div>
+      )}
       <div className="container">
         <Reveal className="cta-final__inner">
           <h2 id="cta-final-title">{block.title}</h2>

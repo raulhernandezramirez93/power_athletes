@@ -21,6 +21,7 @@ export function Media({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={image.src}
+          srcSet={image.srcSet}
           alt={image.alt}
           width={image.width}
           height={image.height}
@@ -28,6 +29,7 @@ export function Media({
           fetchPriority={priority ? "high" : undefined}
           decoding="async"
           sizes={sizes}
+          style={image.position ? { objectPosition: image.position } : undefined}
         />
       </div>
     );
