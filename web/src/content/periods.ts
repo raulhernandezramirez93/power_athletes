@@ -1,5 +1,5 @@
 import type { Feature, TransitionPeriod } from "@/types/content";
-import { pending } from "./media";
+import { photos } from "./media";
 
 export const periods: TransitionPeriod[] = [
   {
@@ -9,7 +9,7 @@ export const periods: TransitionPeriod[] = [
     description:
       "La base para afrontar la competición con garantías. Construimos fuerza, mejoramos tus capacidades físicas y te preparamos para llegar al inicio de la temporada en tu mejor nivel.",
     objective: "Preparar y optimizar tu rendimiento.",
-    image: pending("Deportista realizando un peso muerto", "Peso muerto en gimnasio, verano.", "card"),
+    image: photos.pretemporada,
   },
   {
     slug: "clinic-navidad",
@@ -18,7 +18,7 @@ export const periods: TransitionPeriod[] = [
     description:
       "Un bloque de entrenamiento intensivo durante las vacaciones de Navidad para mantener el nivel, seguir progresando y volver con buenas sensaciones a la siguiente fase.",
     objective: "Mantener la forma y seguir mejorando.",
-    image: pending("Grupo de deportistas en un ejercicio de desplazamiento", "Grupo en césped, ejercicio de desplazamiento.", "card"),
+    image: photos.clinic,
   },
   {
     slug: "pascua",
@@ -27,7 +27,7 @@ export const periods: TransitionPeriod[] = [
     description:
       "Un periodo para retomar el ritmo, reforzar tus cualidades clave y encarar con solidez el tramo final de la temporada.",
     objective: "Reactivar, reforzar y preparar los próximos retos.",
-    image: pending("Deportista lanzando un balón medicinal", "Lanzamiento de balón medicinal en césped.", "card"),
+    image: photos.cambioDireccion,
   },
 ];
 

@@ -45,6 +45,10 @@ export interface ImageAsset {
   height: number;
   /** Descripción para el fotógrafo / cliente mientras no exista la foto. */
   brief?: string;
+  /** srcset con variantes de ancho (p. ej. "/images/x-800.webp 800w, ..."). */
+  srcSet?: string;
+  /** object-position para encuadrar al recortar (p. ej. "70% center"). */
+  position?: string;
 }
 
 export interface Cta {

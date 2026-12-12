@@ -4,10 +4,10 @@ import { pages } from "@/content/pages";
 import { getAdvisory, getPeriods, getPresencialServices, getPrograms } from "@/lib/api";
 import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/sections/PageHero";
-import { CardGrid, CtaFinal, Points, Section, SectionHead, Split, SplitContained } from "@/components/sections/blocks";
+import { CardGrid, CtaFinal, Features, Section, SectionHead, Split, SplitContained } from "@/components/sections/blocks";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
-import { pending } from "@/content/media";
+import { photos } from "@/content/media";
 
 const content = pages.home;
 
@@ -65,7 +65,7 @@ export default async function HomePage() {
       <Split
         tone="graphite"
         reverse
-        image={pending("Deportista consultando su plan de entrenamiento en el portátil", "Portátil con la plataforma de entrenamiento, deportista desenfocado.", "split")}
+        image={photos.online}
       >
         <p className="eyebrow">Servicio online</p>
         <h2>Tu entrenamiento. En tu bolsillo.</h2>
@@ -108,27 +108,23 @@ export default async function HomePage() {
       </Section>
 
       <Section tone="graphite" labelledBy="asesoramiento-title">
-        <SplitContained
-          image={pending("Entrenadora revisando con una deportista los datos de su sesión", "Entrenador y deportista revisando una tablet.", "card")}
-        >
-          <p className="eyebrow">Asesoramiento online</p>
-          <h2 id="asesoramiento-title">Un entrenador contigo, aunque no estés aquí</h2>
-          <p className="lead" style={{ marginTop: 16 }}>
-            Diseñamos tu planificación de forma individual y la ajustamos contigo semana a semana.
-          </p>
-          <div style={{ marginTop: 36 }}>
-            <Points items={advisory.pillars} />
-          </div>
-          <div className="btn-row" style={{ marginTop: 28 }}>
-            <Button cta={{ label: "Ver asesoramiento", href: "/online/asesoramiento/" }} arrow />
-          </div>
-        </SplitContained>
+        <SectionHead
+          id="asesoramiento-title"
+          eyebrow="Asesoramiento online"
+          title="Un entrenador contigo, aunque no estés aquí"
+          text="Diseñamos tu planificación de forma individual y la ajustamos contigo semana a semana."
+          layout="split"
+        />
+        <Features items={advisory.pillars} cols={3} />
+        <div className="section-actions">
+          <Button cta={{ label: "Ver asesoramiento", href: "/online/asesoramiento/" }} arrow />
+        </div>
       </Section>
 
       <Section tone="light" labelledBy="quienes-title">
         <SplitContained
           reverse
-          image={pending("Instalaciones de Power Athletes: zona de fuerza y césped", "Plano general real del centro.", "card")}
+          image={photos.instalaciones}
         >
           <Reveal>
             <p className="eyebrow">Quiénes somos</p>
@@ -145,7 +141,7 @@ export default async function HomePage() {
         </SplitContained>
       </Section>
 
-      <CtaFinal block={content.cta} />
+      <CtaFinal block={content.cta} image={photos.zonaFuerza} />
     </>
   );
 }

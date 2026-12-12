@@ -1,5 +1,5 @@
 import type { CtaBlock, Hero, Seo } from "@/types/content";
-import { pending } from "./media";
+import { pending, photos } from "./media";
 
 interface PageContent {
   seo: Seo;
@@ -23,11 +23,7 @@ export const pages = {
     hero: {
       title: "Preparación física de alto rendimiento",
       text: "Entrenamiento, evaluación y planificación para deportistas que quieren rendir más, prevenir lesiones y progresar de forma sostenible.",
-      image: pending(
-        "Deportista realizando un salto al cajón junto a su entrenador",
-        "Salto al cajón con el entrenador observando. Centro, luz natural.",
-        "hero",
-      ),
+      image: photos.heroSaltoCajon,
       primaryCta: { label: "Servicio presencial", href: "/presencial/" },
       secondaryCta: { label: "Servicio online", href: "/online/" },
     },
