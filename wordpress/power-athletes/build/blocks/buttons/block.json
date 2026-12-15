@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "power-athletes/buttons",
+  "title": "Botones",
+  "category": "power-athletes",
+  "icon": "button",
+  "description": "Fila de botones con el estilo del tema.",
+  "keywords": [
+    "botón",
+    "enlace",
+    "cta"
+  ],
+  "textdomain": "power-athletes",
+  "attributes": {
+    "justify": {
+      "type": "string",
+      "default": "left",
+      "enum": [
+        "left",
+        "center"
+      ]
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

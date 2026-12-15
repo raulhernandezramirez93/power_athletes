@@ -1,0 +1,139 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"appearanceTools": false,
+		"useRootPaddingAwareAlignments": false,
+		"color": {
+			"custom": false,
+			"customDuotone": false,
+			"customGradient": false,
+			"defaultDuotone": false,
+			"defaultGradients": false,
+			"defaultPalette": false,
+			"duotone": [],
+			"gradients": [],
+			"palette": [
+				{ "slug": "primary", "name": "Azul Power", "color": "#005cb9" },
+				{ "slug": "background", "name": "Negro", "color": "#101114" },
+				{ "slug": "surface", "name": "Grafito", "color": "#191c20" },
+				{ "slug": "light", "name": "Gris claro", "color": "#f4f5f6" },
+				{ "slug": "white", "name": "Blanco", "color": "#ffffff" },
+				{ "slug": "muted", "name": "Gris texto", "color": "#b5b8be" }
+			]
+		},
+		"layout": {
+			"contentSize": "760px",
+			"wideSize": "1280px"
+		},
+		"spacing": {
+			"blockGap": false,
+			"margin": false,
+			"padding": false,
+			"customSpacingSize": false,
+			"units": [ "px", "%", "rem", "vw" ]
+		},
+		"border": {
+			"color": false,
+			"radius": false,
+			"style": false,
+			"width": false
+		},
+		"shadow": {
+			"defaultPresets": false
+		},
+		"typography": {
+			"customFontSize": false,
+			"dropCap": false,
+			"fontStyle": false,
+			"fontWeight": false,
+			"letterSpacing": false,
+			"lineHeight": false,
+			"textDecoration": false,
+			"textTransform": false,
+			"writingMode": false,
+			"defaultFontSizes": false,
+			"fluid": false,
+			"fontSizes": [
+				{ "slug": "small", "name": "Pequeño", "size": "14px" },
+				{ "slug": "medium", "name": "Normal", "size": "16px" },
+				{ "slug": "large", "name": "Destacado", "size": "18px" }
+			],
+			"fontFamilies": [
+				{
+					"slug": "heading",
+					"name": "Barlow Condensed",
+					"fontFamily": "\"Barlow Condensed\", \"Arial Narrow\", sans-serif",
+					"fontFace": [
+						{
+							"fontFamily": "Barlow Condensed",
+							"fontWeight": "700",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [ "file:./assets/fonts/barlow-condensed-latin-700-normal.woff2" ]
+						},
+						{
+							"fontFamily": "Barlow Condensed",
+							"fontWeight": "800",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [ "file:./assets/fonts/barlow-condensed-latin-800-normal.woff2" ]
+						}
+					]
+				},
+				{
+					"slug": "body",
+					"name": "Inter",
+					"fontFamily": "\"Inter Variable\", Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+					"fontFace": [
+						{
+							"fontFamily": "Inter Variable",
+							"fontWeight": "100 900",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [ "file:./assets/fonts/inter-latin-wght-normal.woff2" ]
+						}
+					]
+				}
+			]
+		},
+		"blocks": {
+			"core/button": {
+				"border": { "radius": false }
+			}
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "var(--wp--preset--color--background)",
+			"text": "var(--wp--preset--color--white)"
+		},
+		"typography": {
+			"fontFamily": "var(--wp--preset--font-family--body)",
+			"fontSize": "16px",
+			"lineHeight": "1.65"
+		},
+		"spacing": {
+			"blockGap": "0px",
+			"padding": { "left": "0px", "right": "0px", "top": "0px", "bottom": "0px" }
+		},
+		"elements": {
+			"link": {
+				"color": { "text": "inherit" }
+			},
+			"heading": {
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--heading)",
+					"textTransform": "uppercase"
+				}
+			}
+		}
+	},
+	"templateParts": [
+		{ "name": "header", "title": "Cabecera", "area": "header" },
+		{ "name": "footer", "title": "Pie de página", "area": "footer" }
+	],
+	"customTemplates": [
+		{ "name": "page-texto", "title": "Página de texto (legal, avisos)", "postTypes": [ "page", "post" ] }
+	]
+}

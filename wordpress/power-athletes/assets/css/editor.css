@@ -1,0 +1,124 @@
+/* Ajustes solo para el editor (Gutenberg): controles sobre las fotos y
+   espacios para que los bloques se puedan seleccionar con comodidad. */
+
+.pa-media-edit {
+  position: relative;
+  height: 100%;
+  min-height: 160px;
+}
+
+.pa-media-edit__button.components-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  background: #fff;
+}
+
+.pa-media-edit__button.components-button.is-empty,
+.is-selected .pa-media-edit__button.components-button,
+.pa-media-edit:hover .pa-media-edit__button.components-button {
+  opacity: 1;
+}
+
+.pa-media-edit__button.is-empty.components-button {
+  top: 50%;
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  background: var(--wp-admin-theme-color, #005cb9);
+}
+
+.hero__overlay,
+.cta-final__media::after {
+  pointer-events: none;
+}
+
+.hero__media,
+.cta-final__media,
+.hero__overlay {
+  z-index: 1;
+}
+
+.hero__content,
+.cta-final .container {
+  z-index: 2;
+}
+
+.hero__media .pa-media-edit__button.components-button:not(.is-empty) {
+  top: auto;
+  bottom: 16px;
+}
+
+.hero .pa-media-edit__button.is-empty.components-button {
+  top: auto;
+  bottom: 16px;
+  left: auto;
+  right: 16px;
+  transform: none;
+}
+
+.cta-final:not(.cta-final--image) .cta-final__media {
+  inset: 12px 12px auto auto;
+  width: 140px;
+  height: 48px;
+}
+
+.cta-final:not(.cta-final--image) .cta-final__media::after,
+.cta-final:not(.cta-final--image) .media--placeholder {
+  background: transparent;
+}
+
+.cta-final:not(.cta-final--image) .pa-media-edit {
+  min-height: 0;
+}
+
+.cta-final:not(.cta-final--image) .pa-media-edit__button.is-empty.components-button {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  font-size: 12px;
+}
+
+/* Textos vacíos visibles */
+.hero [data-rich-text-placeholder],
+.cta-final [data-rich-text-placeholder] {
+  opacity: 0.5;
+}
+
+/* Botones vacíos no colapsan */
+.btn:has(> [data-rich-text-placeholder]),
+.btn[data-rich-text-placeholder] {
+  min-width: 140px;
+}
+
+/* El formulario del editor es solo una vista previa */
+.wp-block-power-athletes-contact-form .form {
+  pointer-events: none;
+}
+
+/* Separación visual entre bloques hijos al seleccionarlos */
+.block-editor-block-list__layout .grid > .block-list-appender,
+.block-editor-block-list__layout .features > .block-list-appender,
+.block-editor-block-list__layout .steps > .block-list-appender,
+.block-editor-block-list__layout .durations > .block-list-appender {
+  align-self: center;
+}
+
+.faq > .block-list-appender {
+  margin-top: 16px;
+}
+
+/* El editor no anima: se ve todo directamente */
+[data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Campos opcionales vacíos: solo se ven al seleccionar el bloque */
+[class*="wp-block-power-athletes-"]:not(.is-selected):not(.has-child-selected) [data-rich-text-placeholder]:not(h1):not(h2):not(h3) {
+  display: none;
+}

@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "power-athletes/faq-item",
+	"title": "Pregunta",
+	"category": "power-athletes",
+	"icon": "editor-help",
+	"description": "Pregunta y respuesta desplegable.",
+	"parent": [ "power-athletes/faq" ],
+	"textdomain": "power-athletes",
+	"attributes": {
+		"question": { "type": "string", "default": "" },
+		"answer": { "type": "string", "default": "" },
+		"open": { "type": "boolean", "default": false }
+	},
+	"supports": { "html": false, "reusable": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "power-athletes/cards",
+  "title": "Tarjetas",
+  "category": "power-athletes",
+  "icon": "grid-view",
+  "description": "Rejilla de tarjetas con foto, título y texto (servicios, programas, periodos, equipo…).",
+  "keywords": [
+    "tarjetas",
+    "rejilla",
+    "servicios",
+    "programas"
+  ],
+  "textdomain": "power-athletes",
+  "attributes": {
+    "columns": {
+      "type": "number",
+      "default": 3
+    },
+    "layout": {
+      "type": "string",
+      "default": "default",
+      "enum": [
+        "default",
+        "row"
+      ]
+    }
+  },
+  "providesContext": {
+    "power-athletes/cardsLayout": "layout"
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

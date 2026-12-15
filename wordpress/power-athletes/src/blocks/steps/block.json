@@ -1,0 +1,13 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "power-athletes/steps",
+	"title": "Pasos",
+	"category": "power-athletes",
+	"icon": "editor-ol",
+	"description": "Proceso numerado en pasos (01, 02, 03…).",
+	"textdomain": "power-athletes",
+	"supports": { "html": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "power-athletes/contact-info",
+  "title": "Datos de contacto",
+  "category": "power-athletes",
+  "icon": "location",
+  "description": "Email, teléfono, dirección y redes, tomados de Ajustes › Power Athletes.",
+  "textdomain": "power-athletes",
+  "attributes": {
+    "layout": {
+      "type": "string",
+      "default": "points",
+      "enum": [
+        "points",
+        "footer"
+      ]
+    },
+    "showFormLink": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

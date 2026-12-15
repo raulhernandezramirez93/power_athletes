@@ -1,0 +1,27 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "power-athletes/hero",
+	"title": "Cabecera (hero)",
+	"category": "power-athletes",
+	"icon": "cover-image",
+	"description": "Cabecera de página con foto de fondo, título principal (H1), texto y botones.",
+	"keywords": [ "hero", "portada", "cabecera" ],
+	"textdomain": "power-athletes",
+	"attributes": {
+		"align": { "type": "string", "default": "full" },
+		"variant": { "type": "string", "default": "interior", "enum": [ "home", "interior", "compact" ] },
+		"eyebrow": { "type": "string", "default": "" },
+		"title": { "type": "string", "default": "" },
+		"text": { "type": "string", "default": "" },
+		"image": { "type": "object", "default": {} },
+		"primaryLabel": { "type": "string", "default": "" },
+		"primaryUrl": { "type": "string", "default": "" },
+		"secondaryLabel": { "type": "string", "default": "" },
+		"secondaryUrl": { "type": "string", "default": "" }
+	},
+	"supports": { "align": [ "full" ], "anchor": true, "html": false, "multiple": true },
+	"example": { "attributes": { "eyebrow": "Servicio presencial", "title": "Entrena aquí. Compite ahí fuera.", "text": "Preparación física en Valencia.", "primaryLabel": "Contactar" } },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

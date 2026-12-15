@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "power-athletes/split",
+	"title": "Imagen y texto",
+	"category": "power-athletes",
+	"icon": "align-pull-left",
+	"description": "Bloque partido: foto a un lado y contenido al otro (título, texto, características, botones).",
+	"keywords": [ "imagen", "texto", "media", "split" ],
+	"textdomain": "power-athletes",
+	"attributes": {
+		"align": { "type": "string", "default": "full" },
+		"image": { "type": "object", "default": {} },
+		"reverse": { "type": "boolean", "default": false },
+		"tone": { "type": "string", "default": "dark", "enum": [ "dark", "graphite", "light", "white" ] },
+		"layout": { "type": "string", "default": "bleed", "enum": [ "bleed", "contained" ] }
+	},
+	"supports": { "align": [ "full" ], "anchor": true, "html": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

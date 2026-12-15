@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "power-athletes/features",
+	"title": "Características",
+	"category": "power-athletes",
+	"icon": "screenoptions",
+	"description": "Lista de puntos con icono: en rejilla, en lista, en línea o con checks.",
+	"keywords": [ "iconos", "ventajas", "lista", "puntos" ],
+	"textdomain": "power-athletes",
+	"attributes": {
+		"columns": { "type": "number", "default": 4 },
+		"layout": { "type": "string", "default": "grid", "enum": [ "grid", "list", "inline", "check" ] }
+	},
+	"providesContext": { "power-athletes/featuresLayout": "layout" },
+	"supports": { "html": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

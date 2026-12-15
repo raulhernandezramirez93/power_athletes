@@ -1,0 +1,18 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "power-athletes/section",
+	"title": "Sección",
+	"category": "power-athletes",
+	"icon": "align-wide",
+	"description": "Franja a todo el ancho con fondo oscuro, grafito, claro o blanco. Dentro van el título y el contenido (tarjetas, características, pasos…).",
+	"keywords": [ "sección", "franja", "contenedor" ],
+	"textdomain": "power-athletes",
+	"attributes": {
+		"align": { "type": "string", "default": "full" },
+		"tone": { "type": "string", "default": "dark", "enum": [ "dark", "graphite", "light", "white" ] }
+	},
+	"supports": { "align": [ "full" ], "anchor": true, "html": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

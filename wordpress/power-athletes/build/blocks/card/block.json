@@ -1,0 +1,61 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "power-athletes/card",
+  "title": "Tarjeta",
+  "category": "power-athletes",
+  "icon": "id-alt",
+  "description": "Tarjeta con foto, título, texto y enlace o botón.",
+  "parent": [
+    "power-athletes/cards"
+  ],
+  "textdomain": "power-athletes",
+  "attributes": {
+    "image": {
+      "type": "object",
+      "default": {}
+    },
+    "title": {
+      "type": "string",
+      "default": ""
+    },
+    "text": {
+      "type": "string",
+      "default": ""
+    },
+    "url": {
+      "type": "string",
+      "default": ""
+    },
+    "linkLabel": {
+      "type": "string",
+      "default": "Saber más"
+    },
+    "meta": {
+      "type": "string",
+      "default": ""
+    },
+    "objective": {
+      "type": "string",
+      "default": ""
+    },
+    "dates": {
+      "type": "string",
+      "default": ""
+    },
+    "buttonLabel": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "usesContext": [
+    "power-athletes/cardsLayout"
+  ],
+  "supports": {
+    "anchor": true,
+    "html": false,
+    "reusable": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

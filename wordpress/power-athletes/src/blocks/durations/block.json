@@ -1,0 +1,13 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "power-athletes/durations",
+	"title": "Duraciones",
+	"category": "power-athletes",
+	"icon": "calendar-alt",
+	"description": "Opciones de duración de un programa.",
+	"textdomain": "power-athletes",
+	"supports": { "html": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}
