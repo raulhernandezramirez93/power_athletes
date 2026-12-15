@@ -1,0 +1,16 @@
+{
+  "name": "power-athletes-theme",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tema de bloques de Power Athletes: bloques Gutenberg propios.",
+  "scripts": {
+    "build": "wp-scripts build --webpack-src-dir=src --output-path=build --webpack-copy-php",
+    "start": "wp-scripts start --webpack-src-dir=src --output-path=build --webpack-copy-php",
+    "icons": "node tools/build-icons.mjs",
+    "zip": "bash tools/zip.sh"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^31.0.0",
+    "lucide-static": "^1.0.0"
+  }
+}

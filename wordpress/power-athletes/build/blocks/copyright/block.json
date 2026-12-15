@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "power-athletes/copyright",
+  "title": "Copyright",
+  "category": "power-athletes",
+  "icon": "editor-code",
+  "description": "© año actual y nombre del sitio.",
+  "textdomain": "power-athletes",
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

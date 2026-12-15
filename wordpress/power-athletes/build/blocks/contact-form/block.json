@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "power-athletes/contact-form",
+  "title": "Formulario de contacto",
+  "category": "power-athletes",
+  "icon": "email",
+  "description": "Formulario de contacto. Los mensajes llegan por email y se guardan en Mensajes de contacto.",
+  "keywords": [
+    "formulario",
+    "contacto",
+    "email"
+  ],
+  "textdomain": "power-athletes",
+  "attributes": {
+    "options": {
+      "type": "string",
+      "default": "individual | Entrenamiento individual\ngrupos | Entrenamiento en grupos\nevaluaciones | Evaluaciones\nperiodos-transitorios | Periodos transitorios\nasesoramiento-online | Asesoramiento online\nprograma-gym | Programa GYM\nprograma-velocidad-agilidad-salto | Programa Velocidad, agilidad y salto\nprograma-completo | Programa Completo\nprograma-off-season | Programa Off season\nvisita | Visitar el centro\notro | Otro"
+    },
+    "submitLabel": {
+      "type": "string",
+      "default": "Enviar mensaje"
+    },
+    "messagePlaceholder": {
+      "type": "string",
+      "default": "Tu deporte, tu nivel y qué te gustaría conseguir."
+    }
+  },
+  "supports": {
+    "html": false,
+    "multiple": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

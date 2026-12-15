@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "power-athletes/button",
+	"title": "Botón",
+	"category": "power-athletes",
+	"icon": "button",
+	"description": "Botón azul, transparente o con borde.",
+	"parent": [ "power-athletes/buttons" ],
+	"textdomain": "power-athletes",
+	"attributes": {
+		"label": { "type": "string", "default": "" },
+		"url": { "type": "string", "default": "" },
+		"variant": { "type": "string", "default": "primary", "enum": [ "primary", "secondary", "outline" ] },
+		"arrow": { "type": "boolean", "default": false },
+		"newTab": { "type": "boolean", "default": false }
+	},
+	"supports": { "html": false, "reusable": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "power-athletes/logo",
+  "title": "Logotipo",
+  "category": "power-athletes",
+  "icon": "superhero",
+  "description": "Logotipo enlazado a la portada. Usa el logo de Apariencia › Identidad del sitio o, si no hay, el del tema.",
+  "textdomain": "power-athletes",
+  "attributes": {
+    "priority": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}

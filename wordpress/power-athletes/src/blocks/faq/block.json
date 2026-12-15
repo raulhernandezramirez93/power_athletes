@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "power-athletes/faq",
+	"title": "Preguntas frecuentes",
+	"category": "power-athletes",
+	"icon": "editor-help",
+	"description": "Sección de preguntas frecuentes desplegables. Genera automáticamente el marcado FAQ para Google.",
+	"keywords": [ "faq", "preguntas", "dudas", "acordeón" ],
+	"textdomain": "power-athletes",
+	"attributes": {
+		"align": { "type": "string", "default": "full" },
+		"eyebrow": { "type": "string", "default": "Dudas" },
+		"title": { "type": "string", "default": "Preguntas frecuentes" },
+		"text": { "type": "string", "default": "" },
+		"tone": { "type": "string", "default": "light", "enum": [ "dark", "graphite", "light", "white" ] }
+	},
+	"supports": { "align": [ "full" ], "anchor": true, "html": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

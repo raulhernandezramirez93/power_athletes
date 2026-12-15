@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "power-athletes/section-heading",
+  "title": "Título de sección",
+  "category": "power-athletes",
+  "icon": "heading",
+  "description": "Antetítulo, título y entradilla con el estilo del tema.",
+  "keywords": [
+    "título",
+    "encabezado",
+    "heading"
+  ],
+  "textdomain": "power-athletes",
+  "attributes": {
+    "eyebrow": {
+      "type": "string",
+      "default": ""
+    },
+    "title": {
+      "type": "string",
+      "default": ""
+    },
+    "text": {
+      "type": "string",
+      "default": ""
+    },
+    "layout": {
+      "type": "string",
+      "default": "stack",
+      "enum": [
+        "stack",
+        "split",
+        "center"
+      ]
+    },
+    "level": {
+      "type": "number",
+      "default": 2
+    }
+  },
+  "supports": {
+    "anchor": true,
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}
