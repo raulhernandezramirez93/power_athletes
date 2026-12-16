@@ -145,9 +145,23 @@ add_action(
 add_action(
 	'after_switch_theme',
 	function () {
-		if ( ! get_option( 'permalink_structure' ) ) {
-			update_option( 'permalink_structure', '/%postname%/' );
-			flush_rewrite_rules();
+		if ( get_option( 'permalink_structure' ) ) {
+			return;
 		}
+		require_once ABSPATH . 'wp-admin/includes/misc.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		// Solo si el servidor admite URL bonitas y, en Apache, WordPress puede
+		// escribir el .htaccess. Si no, se deja como está para no romper la web
+		// ni la API REST que usa el editor (Ajustes › Enlaces permanentes).
+		if ( ! got_url_rewrite() ) {
+			return;
+		}
+		global $is_apache;
+		$htaccess = get_home_path() . '.htaccess';
+		if ( $is_apache && ! ( wp_is_writable( $htaccess ) || ( ! file_exists( $htaccess ) && wp_is_writable( get_home_path() ) ) ) ) {
+			return;
+		}
+		update_option( 'permalink_structure', '/%postname%/' );
+		flush_rewrite_rules( true );
 	}
 );
