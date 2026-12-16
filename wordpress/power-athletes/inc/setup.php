@@ -142,26 +142,39 @@ add_action(
 /**
  * Enlaces permanentes bonitos con barra final (/presencial/) como la web actual.
  */
-add_action(
-	'after_switch_theme',
-	function () {
-		if ( get_option( 'permalink_structure' ) ) {
-			return;
-		}
-		require_once ABSPATH . 'wp-admin/includes/misc.php';
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		// Solo si el servidor admite URL bonitas y, en Apache, WordPress puede
-		// escribir el .htaccess. Si no, se deja como está para no romper la web
-		// ni la API REST que usa el editor (Ajustes › Enlaces permanentes).
-		if ( ! got_url_rewrite() ) {
-			return;
-		}
-		global $is_apache;
-		$htaccess = get_home_path() . '.htaccess';
-		if ( $is_apache && ! ( wp_is_writable( $htaccess ) || ( ! file_exists( $htaccess ) && wp_is_writable( get_home_path() ) ) ) ) {
-			return;
-		}
-		update_option( 'permalink_structure', '/%postname%/' );
+function pa_maybe_pretty_permalinks(): void {
+	if ( get_option( 'permalink_structure' ) ) {
+		return;
+	}
+	require_once ABSPATH . 'wp-admin/includes/misc.php';
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	// Solo si el servidor admite URL bonitas y, en Apache, WordPress puede
+	// escribir el .htaccess. Si no, se deja como está para no romper la web
+	// ni la API REST que usa el editor (Ajustes › Enlaces permanentes).
+	if ( ! got_url_rewrite() ) {
+		return;
+	}
+	global $is_apache;
+	$htaccess = get_home_path() . '.htaccess';
+	if ( $is_apache && ! ( wp_is_writable( $htaccess ) || ( ! file_exists( $htaccess ) && wp_is_writable( get_home_path() ) ) ) ) {
+		return;
+	}
+	update_option( 'permalink_structure', '/%postname%/' );
+	flush_rewrite_rules( true );
+
+	// Comprobación real: si /wp-json/ no responde (p. ej. MAMP sin
+	// AllowOverride), se vuelve a "Simple" para que el editor siga funcionando.
+	$response = wp_remote_get(
+		home_url( '/wp-json/' ),
+		array(
+			'timeout'   => 5,
+			'sslverify' => false,
+		)
+	);
+	$body = is_wp_error( $response ) ? '' : wp_remote_retrieve_body( $response );
+	if ( 200 !== wp_remote_retrieve_response_code( $response ) || ! is_array( json_decode( $body, true ) ) ) {
+		update_option( 'permalink_structure', '' );
 		flush_rewrite_rules( true );
 	}
-);
+}
+add_action( 'after_switch_theme', 'pa_maybe_pretty_permalinks' );

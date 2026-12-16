@@ -161,9 +161,7 @@ function pa_import_pages( bool $overwrite = false ): array {
 function pa_import_all( bool $overwrite = false ): array {
 	pa_import_images();
 	pa_import_logo();
-	if ( ! get_option( 'permalink_structure' ) ) {
-		update_option( 'permalink_structure', '/%postname%/' );
-	}
+	pa_maybe_pretty_permalinks();
 	if ( 'Just another WordPress site' === get_option( 'blogdescription' ) || 'Otro sitio realizado con WordPress' === get_option( 'blogdescription' ) || '' === get_option( 'blogdescription' ) ) {
 		update_option( 'blogdescription', 'Centro de preparación física en Valencia. Entrenamiento individual y en grupos, evaluaciones de rendimiento, periodos transitorios, asesoramiento y programas online para deportistas.' );
 	}

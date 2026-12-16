@@ -49,7 +49,9 @@ function pa_url( string $path ): string {
 	if ( str_starts_with( $path, '#' ) || str_starts_with( $path, 'http' ) ) {
 		return $path;
 	}
-	return home_url( $path );
+	// Se guarda como ruta ("/presencial/") y se convierte al mostrarla
+	// (inc/links.php), así el contenido sigue valiendo si cambia el dominio.
+	return $path;
 }
 
 /* -------------------------------------------------------------------------
