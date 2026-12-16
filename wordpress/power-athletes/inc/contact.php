@@ -60,7 +60,7 @@ function pa_contact_respond( bool $ok, string $error = '' ): void {
 	if ( $wants_json ) {
 		wp_send_json( array( 'ok' => $ok, 'error' => $error ), $ok ? 200 : 422 );
 	}
-	$back = wp_get_referer() ?: home_url( '/contacto/' );
+	$back = wp_get_referer() ?: pa_resolve_internal_url( '/contacto/' );
 	wp_safe_redirect( add_query_arg( 'enviado', $ok ? 'ok' : 'error', remove_query_arg( 'enviado', $back ) ) . '#pa-contacto-form' );
 	exit;
 }

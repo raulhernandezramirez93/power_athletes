@@ -52,15 +52,24 @@
 
 		// Marca la página actual y el padre del menú si estamos en una subpágina
 		// (los enlaces personalizados del bloque Navegación no lo hacen solos).
+		var clean = function ( href ) {
+			return href.split( '#' )[ 0 ].replace( /\/$/, '' );
+		};
+		var here = clean( window.location.href );
 		var path = window.location.pathname;
+		var brand = header.querySelector( 'a.brand' );
+		var homePath = brand ? brand.pathname : '/';
 		header.querySelectorAll( 'a.wp-block-navigation-item__content' ).forEach( function ( a ) {
-			if ( a.pathname === path && ! a.hasAttribute( 'aria-current' ) ) {
+			if ( clean( a.href ) === here && ! a.hasAttribute( 'aria-current' ) ) {
 				a.setAttribute( 'aria-current', 'page' );
 			}
 		} );
 		header.querySelectorAll( '.wp-block-navigation__container > .has-child' ).forEach( function ( li ) {
 			var link = li.querySelector( ':scope > a' );
-			if ( link && link.pathname !== '/' && path.indexOf( link.pathname ) === 0 ) {
+			var inside = li.querySelector( '.wp-block-navigation__submenu-container a[aria-current="page"]' );
+			// Con enlaces bonitos, /online/programas/x/ también cuenta como "Online".
+			var prefix = link && ! link.search && link.pathname !== homePath && path.indexOf( link.pathname ) === 0;
+			if ( inside || prefix ) {
 				li.classList.add( 'pa-current-ancestor' );
 			}
 		} );

@@ -12,6 +12,7 @@ define( 'PA_DIR', get_template_directory() );
 define( 'PA_URI', get_template_directory_uri() );
 
 require PA_DIR . '/inc/helpers.php';
+require PA_DIR . '/inc/links.php';
 require PA_DIR . '/inc/setup.php';
 require PA_DIR . '/inc/blocks.php';
 require PA_DIR . '/inc/settings.php';
