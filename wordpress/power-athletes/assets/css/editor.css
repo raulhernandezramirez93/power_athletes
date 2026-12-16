@@ -122,3 +122,23 @@
 [class*="wp-block-power-athletes-"]:not(.is-selected):not(.has-child-selected) [data-rich-text-placeholder]:not(h1):not(h2):not(h3) {
   display: none;
 }
+
+/* Cabecera y pie editados por separado (Editor del sitio › Partes de
+   plantilla): ahí no existe el <header class="site-header"> que los envuelve,
+   así que se reproduce su aspecto sobre el contenedor interior. */
+.editor-styles-wrapper > .is-root-container > .site-header__inner,
+.editor-styles-wrapper .is-root-container > .site-header__inner {
+  height: var(--header);
+  background: var(--background);
+}
+
+.editor-styles-wrapper .is-root-container > .site-footer__inner {
+  background: var(--background);
+  color: var(--muted);
+  padding-top: 64px;
+  padding-bottom: 24px;
+}
+
+.editor-styles-wrapper .site-header__inner .wp-block-navigation__container {
+  flex-wrap: nowrap;
+}
