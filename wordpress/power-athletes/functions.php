@@ -16,6 +16,7 @@ require PA_DIR . '/inc/links.php';
 require PA_DIR . '/inc/setup.php';
 require PA_DIR . '/inc/blocks.php';
 require PA_DIR . '/inc/settings.php';
+require PA_DIR . '/inc/maintenance.php';
 require PA_DIR . '/inc/seo.php';
 require PA_DIR . '/inc/contact.php';
 require PA_DIR . '/inc/demo-content.php';
