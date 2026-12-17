@@ -104,6 +104,7 @@ function pa_settings_page(): void {
 			</table>
 			<?php submit_button(); ?>
 		</form>
+		<?php pa_maintenance_settings_section(); ?>
 	</div>
 	<?php
 }

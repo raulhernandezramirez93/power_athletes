@@ -106,3 +106,7 @@ El contenido inicial está en `inc/demo-content.php`, escrito con funciones que 
 
 Fotos que faltan (en el editor se ven como "Foto pendiente"), datos de contacto y fiscales, textos
 legales definitivos, equipo y el contenido de las modalidades de evaluación.
+
+## Modo mantenimiento
+
+En **Ajustes › Power Athletes › Modo mantenimiento** se activa una pantalla de "Estamos preparando la nueva web" para los visitantes (responde con 503, así Google no la indexa). Los usuarios con sesión iniciada ven la web real, y también quien abra el **enlace de vista previa** (guarda una cookie 30 días). Mientras está activo, la barra superior muestra "Mantenimiento activado" en rojo.
