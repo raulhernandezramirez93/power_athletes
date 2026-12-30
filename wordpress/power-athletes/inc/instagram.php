@@ -1,9 +1,10 @@
 <?php
 /**
- * Últimas publicaciones de Instagram con la API oficial (Instagram API con
- * inicio de sesión en Instagram), solo desde el servidor.
+ * Últimas publicaciones de Instagram. Salen del plugin Spotlight si tiene la
+ * cuenta conectada (inc/plugin-sources.php). Si no, de la API oficial (Instagram
+ * API con inicio de sesión en Instagram), solo desde el servidor.
  *
- * Cada hora se leen las publicaciones y se guarda una miniatura cuadrada en
+ * Con la API, cada hora se leen las publicaciones y se guarda una miniatura cuadrada en
  * uploads/pa-instagram, así el navegador del visitante no conecta con
  * Instagram y las fotos pesan poco. Lo que se borra en Instagram se borra aquí
  * en la siguiente actualización.
@@ -42,8 +43,26 @@ function pa_instagram_feed(): array {
  * últimas durante 7 días.
  */
 function pa_instagram_posts(): array {
+	$posts = pa_spotlight_posts();
+	if ( $posts ) {
+		return $posts;
+	}
 	$feed = pa_instagram_feed();
 	return pa_instagram_token() && $feed['synced'] > time() - WEEK_IN_SECONDS ? $feed['posts'] : array();
+}
+
+/**
+ * Usuario de una dirección de perfil de Instagram.
+ */
+function pa_instagram_user_from_url( string $url ): string {
+	return preg_match( '#instagram\.com/([A-Za-z0-9._]+)#', $url, $m ) ? $m[1] : '';
+}
+
+/**
+ * Usuario conectado, en Spotlight o con token.
+ */
+function pa_instagram_username(): string {
+	return pa_spotlight_username() ?: pa_instagram_feed()['username'];
 }
 
 /**
@@ -51,7 +70,7 @@ function pa_instagram_posts(): array {
  */
 function pa_instagram_url(): string {
 	$url  = pa_settings()['instagram'];
-	$user = pa_instagram_feed()['username'];
+	$user = pa_instagram_username();
 	return $url ?: ( $user ? 'https://www.instagram.com/' . rawurlencode( $user ) . '/' : '' );
 }
 
@@ -59,10 +78,7 @@ function pa_instagram_url(): string {
  * Nombre de la cuenta, con @.
  */
 function pa_instagram_account(): string {
-	$user = pa_instagram_feed()['username'];
-	if ( ! $user && preg_match( '#instagram\.com/([A-Za-z0-9._]+)#', pa_settings()['instagram'], $m ) ) {
-		$user = $m[1];
-	}
+	$user = pa_instagram_username() ?: pa_instagram_user_from_url( pa_settings()['instagram'] );
 	return $user ? '@' . $user : '';
 }
 
@@ -253,13 +269,19 @@ function pa_instagram_render( array $posts ): string {
 	[ , $base ] = pa_instagram_dir();
 	$html       = '';
 	foreach ( $posts as $post ) {
+		$images = $post['images'] ?? array( 640 => $base . '/' . $post['file'] );
+		$srcset = array();
+		foreach ( $images as $width => $src ) {
+			$srcset[] = esc_url( $src ) . ' ' . (int) $width . 'w';
+		}
 		$kind  = $post['reel'] ? __( 'Reel', 'power-athletes' ) : __( 'Publicación', 'power-athletes' );
 		$label = $kind . ( $post['caption'] ? ': ' . $post['caption'] : ( $post['date'] ? ' ' . wp_date( get_option( 'date_format' ), $post['date'] ) : '' ) );
 		$html .= sprintf(
-			'<li data-reveal><a class="ig-post" href="%s" target="_blank" rel="noopener noreferrer" aria-label="%s"><img src="%s" alt="" width="640" height="640" loading="lazy" decoding="async">%s</a></li>',
+			'<li data-reveal><a class="ig-post" href="%s" target="_blank" rel="noopener noreferrer" aria-label="%s"><img src="%s" srcset="%s" sizes="(max-width: 767px) 50vw, 300px" alt="" width="640" height="640" loading="lazy" decoding="async">%s</a></li>',
 			esc_url( $post['link'] ),
 			esc_attr( $label . ' ' . __( '(se abre en una pestaña nueva)', 'power-athletes' ) ),
-			esc_url( $base . '/' . $post['file'] ),
+			esc_url( end( $images ) ),
+			esc_attr( implode( ', ', $srcset ) ),
 			$post['reel'] ? '<span class="ig-post__reel">' . pa_icon( 'reel' ) . '</span>' : ''
 		);
 	}
