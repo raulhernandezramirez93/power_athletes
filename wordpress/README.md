@@ -12,7 +12,7 @@ Probado con WordPress 7.2 y PHP 8.3. Requiere WordPress 6.9 o superior y PHP 8.0
 1. Descarga `power-athletes.zip` (o genéralo, ver abajo).
 2. En el panel: **Apariencia › Temas › Añadir nuevo › Subir tema**, sube el zip y actívalo.
 3. Aparece un aviso: **Importar contenido inicial** (o **Apariencia › Contenido inicial**).
-   Crea las 18 páginas de la web con sus bloques, textos y SEO, sube las fotos a la Biblioteca de
+   Crea las 19 páginas de la web con sus bloques, textos y SEO, sube las fotos a la Biblioteca de
    medios, pone el logotipo, configura la portada y los enlaces `/%postname%/`.
    No toca páginas que ya existan, salvo que marques "Sobrescribir".
    Por terminal: `wp power-athletes importar [--sobrescribir]`.
@@ -29,6 +29,7 @@ La web debe estar en la raíz del dominio (los enlaces del menú y del pie son `
   (portada, servicio presencial, programa online). Al crear una página nueva, WordPress los ofrece.
 - **Menú y pie**: Apariencia › Editor › Patrones › Cabecera / Pie de página.
 - **SEO por página**: panel *SEO* en la barra lateral (título, descripción, ocultar en Google).
+- **Deportistas**: menú *Deportistas* (ver abajo).
 - **Mensajes del formulario**: menú *Mensajes* (se guardan aunque falle el correo del hosting).
 
 En páginas y entradas solo se ofrecen los bloques que encajan con el diseño (los propios y unos
@@ -51,10 +52,40 @@ están desactivados.
 | Botones / Botón | Azul, transparente o con borde, con o sin flecha. |
 | Llamada a la acción | Franja final centrada, con foto de fondo opcional. |
 | Formulario de contacto | Preselecciona el servicio con `?servicio=`. Email + copia en *Mensajes*. |
+| Deportistas | Tarjetas del menú *Deportistas*: destacados, o todos con buscador y filtros. |
+| Reseñas de Google | Valoración media y carrusel con las reseñas de la ficha. |
+| Instagram | Las cuatro últimas publicaciones de la cuenta. |
 | Datos de contacto | Lee Ajustes › Power Athletes. |
 | Logotipo, Copyright | Para cabecera y pie. |
 
 Además: estilo *Comparativa* para el bloque Tabla y estilos *Entradilla* y *Antetítulo* para Párrafo.
+
+## Deportistas, reseñas de Google e Instagram
+
+**Actualizar una web ya instalada:** tras subir el zip nuevo, *Apariencia › Contenido inicial › Añadir los
+bloques nuevos*. Inserta los tres bloques al final de la portada y crea `/deportistas/` sin tocar el resto. Si hay
+una sección "Clubes que confían en nosotros", Deportistas queda antes y Reseñas e Instagram después.
+
+**Deportistas** (`inc/athletes.php`): tipo de contenido `pa_athlete` sin página propia y taxonomía `pa_sport`.
+La portada (destacados) y `/deportistas/` (todos) leen de `pa_athletes()`. En el listado se destaca, publica u oculta
+con un clic. Los filtros salen de las disciplinas que tienen deportistas publicados.
+
+**Google** (`inc/google-reviews.php`): Places API (New). Hacen falta una clave de API y el Place ID, en
+*Ajustes › Power Athletes* (la clave también puede ir en `wp-config.php` como `PA_GOOGLE_API_KEY`).
+- Google prohíbe guardar en caché valoraciones y reseñas, así que se piden desde el servidor cuando el visitante
+  llega al bloque. Cada carga es una consulta facturable, con un máximo diario configurable (30 por defecto).
+- La API devuelve como mucho 5 reseñas; el resto se ve en la ficha con el botón.
+- La cuenta de Google Cloud debe ser la del propio negocio: con facturación en el EEE, las condiciones solo permiten
+  mostrar datos de los establecimientos del cliente.
+- [Atribución](https://developers.google.com/maps/documentation/places/web-service/policies) y
+  [usos permitidos en el EEE](https://cloud.google.com/terms/maps-platform/eea-places-api-permitted-uses).
+
+**Instagram** (`inc/instagram.php`): Instagram API con inicio de sesión en Instagram (cuenta profesional, permiso
+`instagram_business_basic`). Se pega el token en *Ajustes › Power Athletes*. WP-Cron lee las publicaciones cada hora,
+guarda miniaturas de 640 px en `uploads/pa-instagram` y renueva el token cada semana. Si falla, se mantienen las
+últimas publicaciones hasta 7 días.
+
+Sin configurar, estos bloques no se muestran a los visitantes; los editores ven un aviso.
 
 ## SEO
 

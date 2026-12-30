@@ -78,9 +78,10 @@ function pa_import_logo(): void {
 /**
  * Crea (o actualiza con $overwrite) las páginas.
  *
+ * @param string[] $only Solo estos slugs (vacío = todas).
  * @return array{created:int, updated:int, skipped:int}
  */
-function pa_import_pages( bool $overwrite = false ): array {
+function pa_import_pages( bool $overwrite = false, array $only = array() ): array {
 	$result = array(
 		'created' => 0,
 		'updated' => 0,
@@ -88,7 +89,11 @@ function pa_import_pages( bool $overwrite = false ): array {
 	);
 	$ids    = array();
 
-	foreach ( pa_demo_pages() as $slug => $page ) {
+	$pages = pa_demo_pages();
+	if ( $only ) {
+		$pages = array_intersect_key( $pages, array_flip( $only ) );
+	}
+	foreach ( $pages as $slug => $page ) {
 		[ $title, $parent, $content_cb ] = $page;
 		$seo_title                       = $page[3] ?? '';
 		$seo_desc                        = $page[4] ?? '';
@@ -156,6 +161,70 @@ function pa_import_pages( bool $overwrite = false ): array {
 }
 
 /**
+ * ¿Le faltan a la portada los bloques nuevos?
+ */
+function pa_home_missing_blocks(): array {
+	$home = get_post( (int) get_option( 'page_on_front' ) );
+	if ( ! $home ) {
+		return array();
+	}
+	return array_values(
+		array_filter(
+			array( 'power-athletes/athletes', 'power-athletes/google-reviews', 'power-athletes/instagram' ),
+			static fn( $name ) => ! has_block( $name, $home )
+		)
+	);
+}
+
+/**
+ * Añade a una web ya instalada los bloques nuevos y la página /deportistas/,
+ * sin tocar nada de lo que haya editado el cliente: Deportistas va antes del
+ * bloque de clubes (si existe) y Reseñas e Instagram antes de la llamada final.
+ * Se puede deshacer desde las revisiones de la portada.
+ */
+function pa_add_new_blocks(): bool {
+	pa_import_pages( false, array( 'deportistas' ) );
+	$missing = pa_home_missing_blocks();
+	if ( ! $missing ) {
+		return true;
+	}
+	$home   = get_post( (int) get_option( 'page_on_front' ) );
+	$blocks = parse_blocks( $home->post_content );
+	$end    = count( $blocks );
+	$clubs  = null;
+	foreach ( $blocks as $i => $block ) {
+		if ( 'power-athletes/cta' === $block['blockName'] ) {
+			$end = $i; // La última llamada a la acción.
+		}
+		if ( null === $clubs && preg_match( '/clubes\s+que\s+conf/iu', wp_json_encode( $block, JSON_UNESCAPED_UNICODE ) ) ) {
+			$clubs = $i;
+		}
+	}
+	$make  = static fn( $name ) => array(
+		parse_blocks( pa_block( $name ) )[0],
+		parse_blocks( "\n\n" )[0],
+	);
+	$first = array();
+	$rest  = array();
+	foreach ( $missing as $name ) {
+		if ( 'power-athletes/athletes' === $name ) {
+			$first = $make( $name );
+		} else {
+			$rest = array_merge( $rest, $make( $name ) );
+		}
+	}
+	array_splice( $blocks, $end, 0, $rest );
+	array_splice( $blocks, null !== $clubs && $clubs < $end ? $clubs : $end, 0, $first );
+	$id = wp_update_post(
+		array(
+			'ID'           => $home->ID,
+			'post_content' => wp_slash( serialize_blocks( $blocks ) ),
+		)
+	);
+	return $id && ! is_wp_error( $id );
+}
+
+/**
  * Importación completa.
  */
 function pa_import_all( bool $overwrite = false ): array {
@@ -190,12 +259,31 @@ add_action(
 
 function pa_import_screen(): void {
 	$result = null;
+	$added  = null;
+	if ( isset( $_POST['pa_add_blocks'] ) && check_admin_referer( 'pa_import' ) ) {
+		$added = pa_add_new_blocks();
+	}
 	if ( isset( $_POST['pa_import'] ) && check_admin_referer( 'pa_import' ) ) {
 		$result = pa_import_all( ! empty( $_POST['pa_overwrite'] ) );
 	}
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Power Athletes: contenido inicial', 'power-athletes' ); ?></h1>
+		<?php if ( null !== $added ) : ?>
+			<div class="notice notice-<?php echo $added ? 'success' : 'error'; ?>"><p>
+				<?php echo $added ? esc_html__( 'Listo. La portada ya tiene los bloques nuevos y existe la página Deportistas.', 'power-athletes' ) : esc_html__( 'No se ha podido actualizar la portada.', 'power-athletes' ); ?>
+				<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Ver la web', 'power-athletes' ); ?></a>
+			</p></div>
+		<?php endif; ?>
+		<?php if ( get_option( 'pa_demo_imported' ) && ( pa_home_missing_blocks() || ! get_page_by_path( 'deportistas' ) ) ) : ?>
+			<h2><?php esc_html_e( 'Bloques nuevos: Deportistas, Reseñas de Google e Instagram', 'power-athletes' ); ?></h2>
+			<p><?php esc_html_e( 'Añade los tres bloques al final de la portada y crea la página Deportistas. No cambia nada de lo que ya hay en la web.', 'power-athletes' ); ?></p>
+			<form method="post">
+				<?php wp_nonce_field( 'pa_import' ); ?>
+				<?php submit_button( __( 'Añadir los bloques nuevos', 'power-athletes' ), 'primary', 'pa_add_blocks' ); ?>
+			</form>
+			<hr>
+		<?php endif; ?>
 		<?php if ( $result ) : ?>
 			<div class="notice notice-success"><p>
 				<?php
@@ -239,6 +327,25 @@ add_action(
 			esc_html__( 'Tema Power Athletes activado. Carga las páginas de la web con un clic:', 'power-athletes' ),
 			esc_url( admin_url( 'themes.php?page=pa-importar' ) ),
 			esc_html__( 'Importar contenido inicial', 'power-athletes' )
+		);
+	}
+);
+
+/**
+ * Aviso tras actualizar el tema en una web que aún no tiene los bloques nuevos.
+ */
+add_action(
+	'admin_notices',
+	function () {
+		$screen = get_current_screen();
+		if ( ! $screen || ! in_array( $screen->id, array( 'dashboard', 'themes' ), true ) || ! current_user_can( 'manage_options' ) || ! get_option( 'pa_demo_imported' ) || 3 !== count( pa_home_missing_blocks() ) ) {
+			return;
+		}
+		printf(
+			'<div class="notice notice-info is-dismissible"><p>%s <a class="button button-primary" href="%s">%s</a></p></div>',
+			esc_html__( 'El tema Power Athletes trae bloques nuevos: Deportistas, Reseñas de Google e Instagram.', 'power-athletes' ),
+			esc_url( admin_url( 'themes.php?page=pa-importar' ) ),
+			esc_html__( 'Añadirlos a la portada', 'power-athletes' )
 		);
 	}
 );

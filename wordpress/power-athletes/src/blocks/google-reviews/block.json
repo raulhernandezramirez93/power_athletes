@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "power-athletes/google-reviews",
+	"title": "Reseñas de Google",
+	"category": "power-athletes",
+	"icon": "star-filled",
+	"description": "Valoración media y carrusel de reseñas reales de la ficha de Google. Se conecta en Ajustes › Power Athletes.",
+	"keywords": [ "google", "reseñas", "opiniones" ],
+	"textdomain": "power-athletes",
+	"attributes": {
+		"align": { "type": "string", "default": "full" },
+		"eyebrow": { "type": "string", "default": "" },
+		"title": { "type": "string", "default": "Lo que dicen nuestros deportistas" },
+		"text": { "type": "string", "default": "La confianza de quienes entrenan con nosotros." },
+		"buttonLabel": { "type": "string", "default": "VER TODAS LAS RESEÑAS EN GOOGLE" },
+		"onlyBody": { "type": "boolean", "default": false }
+	},
+	"supports": { "align": [ "full" ], "anchor": true, "html": false, "multiple": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

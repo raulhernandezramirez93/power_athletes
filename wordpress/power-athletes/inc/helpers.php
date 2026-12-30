@@ -142,3 +142,29 @@ function pa_text( $html ): string {
 function pa_wrapper( array $extra = array() ): string {
 	return get_block_wrapper_attributes( $extra );
 }
+
+/**
+ * Encabezado de los bloques Deportistas, Reseñas e Instagram: barra azul (o
+ * antetítulo, si se rellena), título y subtítulo.
+ */
+function pa_feed_head( array $a, string $id, string $tag = 'h2', bool $center = false ): string {
+	return sprintf(
+		'<div class="section-head%1$s feed-head" data-reveal>%2$s<%3$s id="%4$s">%5$s</%3$s>%6$s</div>',
+		$center ? ' section-head--center' : '',
+		empty( $a['eyebrow'] ) ? '<span class="accent-bar" aria-hidden="true"></span>' : '<p class="eyebrow">' . pa_text( $a['eyebrow'] ) . '</p>',
+		tag_escape( $tag ),
+		esc_attr( $id ),
+		pa_text( $a['title'] ?? '' ),
+		empty( $a['text'] ) ? '' : '<p class="lead">' . pa_text( $a['text'] ) . '</p>'
+	);
+}
+
+/**
+ * Aviso que solo ven los editores cuando un bloque aún no tiene contenido.
+ */
+function pa_editor_note( string $text, string $url ): string {
+	if ( ! current_user_can( 'edit_posts' ) ) {
+		return '';
+	}
+	return sprintf( '<p class="pa-editor-note">%s <a href="%s">%s</a></p>', esc_html( $text ), esc_url( $url ), esc_html__( 'Abrir en el panel', 'power-athletes' ) );
+}

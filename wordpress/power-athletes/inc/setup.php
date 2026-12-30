@@ -128,6 +128,13 @@ add_action(
 				'label' => __( 'Comparativa', 'power-athletes' ),
 			)
 		);
+		register_block_style(
+			'power-athletes/cta',
+			array(
+				'name'  => 'azul',
+				'label' => __( 'Azul noche', 'power-athletes' ),
+			)
+		);
 		register_block_pattern_category(
 			'power-athletes',
 			array( 'label' => __( 'Power Athletes: secciones', 'power-athletes' ) )
