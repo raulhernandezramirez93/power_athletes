@@ -70,6 +70,18 @@ una sección "Clubes que confían en nosotros", Deportistas queda antes y Reseñ
 La portada (destacados) y `/deportistas/` (todos) leen de `pa_athletes()`. En el listado se destaca, publica u oculta
 con un clic. Los filtros salen de las disciplinas que tienen deportistas publicados.
 
+**Reseñas e Instagram salen de los plugins de la web, sin claves** (`inc/plugin-sources.php`, solo lectura). El estado
+se ve en *Ajustes › Power Athletes*.
+- **Widgets for Google Reviews** (Trustindex, probado con 15.2): media y total de la ficha conectada y hasta 10 reseñas,
+  de la más reciente a la más antigua. Respeta las reseñas ocultas y el filtro del plugin. En la versión gratuita las
+  reseñas nuevas se descargan a mano desde *My Reviews*. Usar 15.1 o posterior: las anteriores tienen un fallo de
+  seguridad (CVE-2026-110708).
+- **Spotlight - Social Media Feeds** (probado con 1.9.0): las cuatro últimas publicaciones de la cuenta, sin historias,
+  con las miniaturas locales de Spotlight. Spotlight solo actualiza las cuentas que tienen un feed creado: no hay que
+  borrarlo aunque no se use en ninguna página. Con varias cuentas se usa la de la URL de Instagram de Ajustes.
+
+**Alternativa con claves**, solo si el plugin correspondiente no tiene contenido:
+
 **Google** (`inc/google-reviews.php`): Places API (New). Hacen falta una clave de API y el Place ID, en
 *Ajustes › Power Athletes* (la clave también puede ir en `wp-config.php` como `PA_GOOGLE_API_KEY`).
 - Google prohíbe guardar en caché valoraciones y reseñas, así que se piden desde el servidor cuando el visitante
@@ -85,7 +97,7 @@ con un clic. Los filtros salen de las disciplinas que tienen deportistas publica
 guarda miniaturas de 640 px en `uploads/pa-instagram` y renueva el token cada semana. Si falla, se mantienen las
 últimas publicaciones hasta 7 días.
 
-Sin configurar, estos bloques no se muestran a los visitantes; los editores ven un aviso.
+Sin contenido, estos bloques no se muestran a los visitantes; los editores ven un aviso.
 
 ## SEO
 

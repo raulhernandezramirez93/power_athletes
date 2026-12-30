@@ -161,6 +161,25 @@
 		} );
 	};
 
+	var setupReviews = function ( box ) {
+		// Si la foto del autor no carga, queda su inicial.
+		box.querySelectorAll( '.review__avatar img' ).forEach( function ( img ) {
+			if ( img.complete && img.naturalWidth === 0 && img.currentSrc ) {
+				img.remove();
+				return;
+			}
+			img.addEventListener( 'error', function () {
+				img.remove();
+			} );
+		} );
+		var carousel = box.querySelector( '[data-carousel]' );
+		if ( carousel ) {
+			setupCarousel( carousel );
+		}
+	};
+
+	document.querySelectorAll( '.reviews__body:not([data-reviews])' ).forEach( setupReviews );
+
 	document.querySelectorAll( '[data-reviews]' ).forEach( function ( box ) {
 		var load = function () {
 			fetch( box.dataset.reviews, { credentials: 'same-origin' } )
@@ -172,16 +191,7 @@
 						throw new Error();
 					}
 					box.innerHTML = data.html;
-					// Si la foto del autor no carga, queda su inicial.
-					box.querySelectorAll( '.review__avatar img' ).forEach( function ( img ) {
-						img.addEventListener( 'error', function () {
-							img.remove();
-						} );
-					} );
-					var carousel = box.querySelector( '[data-carousel]' );
-					if ( carousel ) {
-						setupCarousel( carousel );
-					}
+					setupReviews( box );
 				} )
 				.catch( function () {
 					box.classList.add( 'is-empty' );

@@ -20,6 +20,7 @@ require PA_DIR . '/inc/athletes.php';
 require PA_DIR . '/inc/integrations.php';
 require PA_DIR . '/inc/google-reviews.php';
 require PA_DIR . '/inc/instagram.php';
+require PA_DIR . '/inc/plugin-sources.php';
 require PA_DIR . '/inc/maintenance.php';
 require PA_DIR . '/inc/seo.php';
 require PA_DIR . '/inc/contact.php';

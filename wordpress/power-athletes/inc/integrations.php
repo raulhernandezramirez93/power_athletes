@@ -103,6 +103,40 @@ add_action(
 );
 
 /**
+ * Qué se está mostrando y desde dónde.
+ *
+ * @return array<int, array{0:string, 1:bool, 2:string, 3:string}> Nombre, si funciona, texto y enlace.
+ */
+function pa_integrations_status(): array {
+	$data = pa_trustindex_data();
+	if ( $data ) {
+		/* translators: 1: valoración media, 2: total de reseñas, 3: reseñas del carrusel */
+		$google = sprintf( __( 'Conectado con Widgets for Google Reviews: %1$s de media, %2$s reseñas en Google y %3$d en el carrusel.', 'power-athletes' ), number_format_i18n( $data['rating'], 1 ), number_format_i18n( $data['userRatingCount'] ), count( $data['reviews'] ) );
+	} elseif ( pa_google_ready() ) {
+		$google = __( 'Conectado con clave de Google.', 'power-athletes' );
+	} else {
+		$google = pa_trustindex_active()
+			? __( 'Widgets for Google Reviews está activo, pero no tiene ninguna ficha conectada con reseñas descargadas.', 'power-athletes' )
+			: __( 'Instala y conecta el plugin Widgets for Google Reviews.', 'power-athletes' );
+	}
+	$posts = pa_spotlight_posts();
+	if ( $posts ) {
+		/* translators: 1: cuenta, 2: número de publicaciones */
+		$instagram = sprintf( __( 'Conectado con Spotlight: @%1$s, %2$d publicaciones en la web.', 'power-athletes' ), pa_spotlight_username(), count( $posts ) );
+	} elseif ( pa_instagram_posts() ) {
+		$instagram = __( 'Conectado con token de Instagram.', 'power-athletes' );
+	} else {
+		$instagram = pa_spotlight_active()
+			? __( 'Spotlight está activo, pero aún no ha importado publicaciones con foto. Necesita una cuenta conectada y un feed creado con ella.', 'power-athletes' )
+			: __( 'Instala y conecta el plugin Spotlight - Social Media Feeds.', 'power-athletes' );
+	}
+	return array(
+		array( __( 'Google', 'power-athletes' ), $data || pa_google_ready(), $google, pa_trustindex_active() ? admin_url( 'admin.php?page=wp-reviews-plugin-for-google/settings.php' ) : '' ),
+		array( __( 'Instagram', 'power-athletes' ), (bool) pa_instagram_posts(), $instagram, pa_spotlight_active() ? admin_url( 'admin.php?page=spotlight-instagram' ) : '' ),
+	);
+}
+
+/**
  * Sección en Ajustes › Power Athletes.
  */
 function pa_integrations_settings_section(): void {
@@ -119,7 +153,22 @@ function pa_integrations_settings_section(): void {
 	<?php foreach ( is_array( $notes ) ? $notes : array() as [ $type, $text ] ) : ?>
 		<div class="notice notice-<?php echo esc_attr( $type ); ?> inline"><p><?php echo esc_html( $text ); ?></p></div>
 	<?php endforeach; ?>
-	<p><?php esc_html_e( 'Las claves solo se usan desde el servidor, nunca se envían al navegador de los visitantes. Mientras no estén configuradas, esos bloques no se muestran en la web.', 'power-athletes' ); ?></p>
+	<p><?php esc_html_e( 'Los bloques usan las cuentas que ya tienes conectadas en estos dos plugins, sin claves. Si no hay nada que mostrar, los visitantes no ven el bloque.', 'power-athletes' ); ?></p>
+	<table class="form-table" role="presentation">
+		<?php foreach ( pa_integrations_status() as [ $name, $ok, $text, $link ] ) : ?>
+			<tr>
+				<th scope="row"><?php echo esc_html( $name ); ?></th>
+				<td><p><span class="dashicons dashicons-<?php echo $ok ? 'yes-alt' : 'warning'; ?>" style="color:<?php echo $ok ? '#008a20' : '#996800'; ?>" aria-hidden="true"></span> <?php echo esc_html( $text ); ?>
+				<?php if ( $link ) : ?>
+					<a href="<?php echo esc_url( $link ); ?>"><?php esc_html_e( 'Abrir el plugin', 'power-athletes' ); ?></a>
+				<?php endif; ?>
+				</p></td>
+			</tr>
+		<?php endforeach; ?>
+	</table>
+	<details<?php echo $notes || $token || $g['api_key'] ? ' open' : ''; ?>>
+	<summary style="cursor:pointer"><strong><?php esc_html_e( 'Opcional: enlace a la ficha y conexión con claves, sin plugins', 'power-athletes' ); ?></strong></summary>
+	<p><?php esc_html_e( 'Las claves solo se usan si el plugin correspondiente no tiene contenido. Nunca se envían al navegador de los visitantes.', 'power-athletes' ); ?></p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" autocomplete="off">
 		<input type="hidden" name="action" value="pa_integrations">
 		<?php wp_nonce_field( 'pa_integrations' ); ?>
@@ -147,7 +196,7 @@ function pa_integrations_settings_section(): void {
 			<tr>
 				<th scope="row"><label for="pa-g-url"><?php esc_html_e( 'Enlace a la ficha de Google (opcional)', 'power-athletes' ); ?></label></th>
 				<td><input class="regular-text" type="url" id="pa-g-url" name="google_url" value="<?php echo esc_attr( $g['url'] ); ?>">
-				<p class="description"><?php esc_html_e( 'Destino del botón "Ver todas las reseñas en Google". Vacío = la página de reseñas de ese Place ID.', 'power-athletes' ); ?></p></td>
+				<p class="description"><?php esc_html_e( 'Destino del botón "Ver todas las reseñas en Google". Vacío = la página de reseñas de la ficha conectada.', 'power-athletes' ); ?></p></td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="pa-g-max"><?php esc_html_e( 'Máximo de consultas al día', 'power-athletes' ); ?></label></th>
@@ -192,5 +241,6 @@ function pa_integrations_settings_section(): void {
 		</table>
 		<?php submit_button( __( 'Guardar y comprobar conexiones', 'power-athletes' ) ); ?>
 	</form>
+	</details>
 	<?php
 }

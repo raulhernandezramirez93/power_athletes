@@ -1,8 +1,10 @@
 <?php
 /**
- * Reseñas de Google con la Places API (New), siempre desde el servidor.
+ * Reseñas de Google. Salen del plugin Widgets for Google Reviews si tiene la
+ * ficha conectada (inc/plugin-sources.php). Si no, de la Places API (New),
+ * siempre desde el servidor.
  *
- * Condiciones de Google que se cumplen aquí:
+ * Condiciones de la Places API que se cumplen aquí:
  *  - Valoración y reseñas no se guardan en caché (solo se permite guardar el
  *    Place ID). Por eso se piden cuando el visitante llega al bloque, con un
  *    máximo diario para controlar el coste.
@@ -27,6 +29,10 @@ function pa_google_url(): string {
 	$s = pa_google_settings();
 	if ( $s['url'] ) {
 		return $s['url'];
+	}
+	$plugin = pa_trustindex_url();
+	if ( $plugin ) {
+		return $plugin;
 	}
 	return $s['place_id'] ? 'https://search.google.com/local/reviews?placeid=' . rawurlencode( $s['place_id'] ) : '';
 }
@@ -131,9 +137,11 @@ function pa_google_review_card( array $r ): string {
 }
 
 /**
- * Valoración media y carrusel a partir de la respuesta de Google.
+ * Valoración media y carrusel.
+ *
+ * @param string $order Criterio de orden, que se indica bajo las reseñas.
  */
-function pa_google_render( array $data ): string {
+function pa_google_render( array $data, string $order ): string {
 	$rating = (float) ( $data['rating'] ?? 0 );
 	$total  = (int) ( $data['userRatingCount'] ?? 0 );
 	$cards  = implode( '', array_map( 'pa_google_review_card', is_array( $data['reviews'] ?? null ) ? $data['reviews'] : array() ) );
@@ -159,7 +167,7 @@ function pa_google_render( array $data ): string {
 			pa_icon( 'chevron-right' )
 		);
 		// Aviso que exige Google: fuente, criterio de orden y verificación.
-		$html .= '<p class="reviews__note"><span class="reviews__source" translate="no">Google Maps</span> ' . esc_html__( 'Reseñas ordenadas por relevancia, según Google. Google no las verifica, pero comprueba si hay contenido falso y lo retira cuando lo detecta.', 'power-athletes' ) . '</p>';
+		$html .= '<p class="reviews__note"><span class="reviews__source" translate="no">Google Maps</span> ' . esc_html( $order . ' ' . __( 'Google no las verifica, pero comprueba si hay contenido falso y lo retira cuando lo detecta.', 'power-athletes' ) ) . '</p>';
 	}
 	return $html;
 }
@@ -175,7 +183,7 @@ function pa_google_ajax(): void {
 		wp_send_json( array( 'html' => '' ) );
 	}
 	$data = pa_google_fetch();
-	wp_send_json( array( 'html' => is_wp_error( $data ) ? '' : pa_google_render( $data ) ) );
+	wp_send_json( array( 'html' => is_wp_error( $data ) ? '' : pa_google_render( $data, __( 'Reseñas ordenadas por relevancia, según Google.', 'power-athletes' ) ) ) );
 }
 add_action( 'wp_ajax_pa_google_reviews', 'pa_google_ajax' );
 add_action( 'wp_ajax_nopriv_pa_google_reviews', 'pa_google_ajax' );
