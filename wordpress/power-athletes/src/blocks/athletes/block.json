@@ -1,0 +1,25 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "power-athletes/athletes",
+	"title": "Deportistas",
+	"category": "power-athletes",
+	"icon": "groups",
+	"description": "Tarjetas de los deportistas del menú Deportistas: solo los destacados, o todos con buscador y filtros.",
+	"keywords": [ "deportistas", "atletas", "equipo" ],
+	"textdomain": "power-athletes",
+	"attributes": {
+		"align": { "type": "string", "default": "full" },
+		"mode": { "type": "string", "default": "featured", "enum": [ "featured", "all" ] },
+		"eyebrow": { "type": "string", "default": "" },
+		"title": { "type": "string", "default": "Deportistas que confían en nosotros" },
+		"text": { "type": "string", "default": "El trabajo diario detrás del rendimiento de deportistas de diferentes disciplinas." },
+		"limit": { "type": "number", "default": 4 },
+		"buttonLabel": { "type": "string", "default": "VER TODOS LOS DEPORTISTAS" },
+		"buttonUrl": { "type": "string", "default": "/deportistas/" },
+		"onlyBody": { "type": "boolean", "default": false }
+	},
+	"supports": { "align": [ "full" ], "anchor": true, "html": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

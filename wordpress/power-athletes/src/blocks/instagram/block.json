@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "power-athletes/instagram",
+	"title": "Instagram",
+	"category": "power-athletes",
+	"icon": "instagram",
+	"description": "Las cuatro publicaciones más recientes de la cuenta oficial. Se conecta en Ajustes › Power Athletes.",
+	"keywords": [ "instagram", "redes", "reels" ],
+	"textdomain": "power-athletes",
+	"attributes": {
+		"align": { "type": "string", "default": "full" },
+		"eyebrow": { "type": "string", "default": "" },
+		"title": { "type": "string", "default": "Síguenos en Instagram" },
+		"text": { "type": "string", "default": "Entrenamientos, deportistas y momentos de nuestro día a día." },
+		"buttonLabel": { "type": "string", "default": "VER MÁS EN INSTAGRAM" },
+		"onlyBody": { "type": "boolean", "default": false }
+	},
+	"supports": { "align": [ "full" ], "anchor": true, "html": false, "multiple": false },
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

@@ -4,6 +4,7 @@
  */
 import { __ } from '@wordpress/i18n';
 import {
+	RichText,
 	MediaUpload,
 	MediaUploadCheck,
 	URLInput,
@@ -175,6 +176,20 @@ export function ToneControl( { value, onChange } ) {
 			options={ TONES }
 			onChange={ onChange }
 		/>
+	);
+}
+
+/**
+ * Encabezado editable de Deportistas, Reseñas e Instagram (igual que pa_feed_head()).
+ */
+export function FeedHead( { attributes: a, setAttributes, level = 'h2', center = false } ) {
+	return (
+		<div className={ `section-head feed-head${ center ? ' section-head--center' : '' }` }>
+			{ ! a.eyebrow && <span className="accent-bar" aria-hidden="true" /> }
+			<RichText tagName="p" className="eyebrow" value={ a.eyebrow } onChange={ ( eyebrow ) => setAttributes( { eyebrow } ) } placeholder={ __( 'Antetítulo (opcional)', 'power-athletes' ) } allowedFormats={ [] } />
+			<RichText tagName={ level } value={ a.title } onChange={ ( title ) => setAttributes( { title } ) } placeholder={ __( 'Título', 'power-athletes' ) } allowedFormats={ [] } />
+			<RichText tagName="p" className="lead" value={ a.text } onChange={ ( text ) => setAttributes( { text } ) } placeholder={ __( 'Subtítulo (opcional)', 'power-athletes' ) } allowedFormats={ [ 'core/bold', 'core/link' ] } />
+		</div>
 	);
 }
 

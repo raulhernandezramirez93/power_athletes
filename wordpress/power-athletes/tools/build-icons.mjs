@@ -44,6 +44,9 @@ const map = {
   plus: ["plus", null],
   camera: ["camera", null],
   "calendar-days": ["calendar-days", null],
+  search: ["search", null],
+  "chevron-left": ["chevron-left", null],
+  "chevron-right": ["chevron-right", null],
 };
 
 const icons = {};
@@ -66,6 +69,11 @@ icons.instagram = {
 icons.youtube = {
   label: "YouTube",
   svg: '<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/>',
+};
+
+icons.reel = {
+  label: null,
+  svg: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8.2h18M8.3 3l3 5.2M14 3l3 5.2"/><path d="m10.3 11.4 5 3-5 3z" fill="currentColor"/>',
 };
 
 writeFileSync(new URL("../assets/icons.json", import.meta.url), JSON.stringify(icons, null, "\t") + "\n");

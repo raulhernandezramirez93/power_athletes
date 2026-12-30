@@ -142,3 +142,13 @@
 .editor-styles-wrapper .site-header__inner .wp-block-navigation__container {
   flex-wrap: nowrap;
 }
+
+/* Deportistas, Reseñas e Instagram: sin antetítulo se ve solo la barra azul;
+   el campo para escribirlo aparece al seleccionar el bloque. */
+.accent-bar + .eyebrow::before {
+  display: none;
+}
+
+.section:not(.is-selected) .accent-bar + .eyebrow {
+  display: none;
+}

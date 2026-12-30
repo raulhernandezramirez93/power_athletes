@@ -3,6 +3,7 @@
  * - Animaciones de entrada al hacer scroll ([data-reveal]) con escalonado en
  *   rejillas ([data-reveal-group]).
  * - Cabecera con borde al hacer scroll.
+ * - Deportistas: buscador y filtros. Reseñas de Google: carga y carrusel.
  * - Formulario de contacto: preselección por ?servicio= y envío sin recargar.
  */
 ( function () {
@@ -74,6 +75,134 @@
 			}
 		} );
 	}
+
+	/* Deportistas: buscador por nombre y filtro por disciplina */
+	var plain = function ( text ) {
+		return text.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase().trim();
+	};
+	document.querySelectorAll( '[data-athletes]' ).forEach( function ( section ) {
+		var cards = Array.prototype.slice.call( section.querySelectorAll( '.athlete' ) );
+		var filters = section.querySelectorAll( '.athletes-filter' );
+		var search = section.querySelector( '[data-athletes-search]' );
+		var empty = section.querySelector( '[data-athletes-empty]' );
+		var state = section.querySelector( '[data-athletes-status]' );
+		var sport = '';
+		if ( ! search ) {
+			return;
+		}
+		var apply = function () {
+			var query = plain( search.value );
+			var shown = cards.filter( function ( card ) {
+				var match = ( ! sport || card.dataset.sport === sport ) && plain( card.dataset.name ).indexOf( query ) !== -1;
+				card.hidden = ! match;
+				return match;
+			} ).length;
+			empty.hidden = shown > 0;
+			state.textContent = shown + ( shown === 1 ? ' deportista' : ' deportistas' );
+		};
+		filters.forEach( function ( button ) {
+			button.addEventListener( 'click', function () {
+				sport = button.dataset.sport;
+				filters.forEach( function ( other ) {
+					other.setAttribute( 'aria-pressed', other === button ? 'true' : 'false' );
+				} );
+				apply();
+			} );
+		} );
+		search.addEventListener( 'input', apply );
+		if ( search.value ) {
+			apply(); // El navegador puede restaurar el texto al volver atrás.
+		}
+	} );
+
+	/* Reseñas de Google */
+	var setupCarousel = function ( root ) {
+		var track = root.querySelector( '[data-carousel-track]' );
+		var prev = root.querySelector( '[data-carousel-prev]' );
+		var next = root.querySelector( '[data-carousel-next]' );
+		var update = function () {
+			var max = track.scrollWidth - track.clientWidth;
+			root.classList.toggle( 'is-static', max < 4 );
+			// aria-disabled (y no disabled) para no perder el foco del teclado.
+			prev.setAttribute( 'aria-disabled', track.scrollLeft < 4 ? 'true' : 'false' );
+			next.setAttribute( 'aria-disabled', track.scrollLeft > max - 4 ? 'true' : 'false' );
+		};
+		var move = function ( dir ) {
+			var card = track.children[ 0 ];
+			var gap = parseFloat( getComputedStyle( track ).columnGap ) || 0;
+			track.scrollBy( { left: dir * ( card.offsetWidth + gap ), behavior: reduced ? 'auto' : 'smooth' } );
+		};
+		prev.addEventListener( 'click', function () {
+			move( -1 );
+		} );
+		next.addEventListener( 'click', function () {
+			move( 1 );
+		} );
+		track.addEventListener( 'scroll', update, { passive: true } );
+		window.addEventListener( 'resize', update );
+		update();
+
+		root.querySelectorAll( '.review__text' ).forEach( function ( box ) {
+			var p = box.querySelector( 'p' );
+			if ( p.scrollHeight <= p.clientHeight + 2 ) {
+				return;
+			}
+			var button = document.createElement( 'button' );
+			button.type = 'button';
+			button.className = 'review__more';
+			button.textContent = 'Leer más';
+			button.setAttribute( 'aria-expanded', 'false' );
+			button.addEventListener( 'click', function () {
+				var open = box.classList.toggle( 'is-open' );
+				button.textContent = open ? 'Leer menos' : 'Leer más';
+				button.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			} );
+			box.appendChild( button );
+		} );
+	};
+
+	document.querySelectorAll( '[data-reviews]' ).forEach( function ( box ) {
+		var load = function () {
+			fetch( box.dataset.reviews, { credentials: 'same-origin' } )
+				.then( function ( res ) {
+					return res.json();
+				} )
+				.then( function ( data ) {
+					if ( ! data.html ) {
+						throw new Error();
+					}
+					box.innerHTML = data.html;
+					// Si la foto del autor no carga, queda su inicial.
+					box.querySelectorAll( '.review__avatar img' ).forEach( function ( img ) {
+						img.addEventListener( 'error', function () {
+							img.remove();
+						} );
+					} );
+					var carousel = box.querySelector( '[data-carousel]' );
+					if ( carousel ) {
+						setupCarousel( carousel );
+					}
+				} )
+				.catch( function () {
+					box.classList.add( 'is-empty' );
+					box.textContent = box.dataset.error;
+				} );
+		};
+		if ( ! ( 'IntersectionObserver' in window ) ) {
+			load();
+			return;
+		}
+		var seen = new IntersectionObserver(
+			function ( entries ) {
+				if ( entries[ 0 ].isIntersecting ) {
+					seen.disconnect();
+					load();
+				}
+			},
+			{ rootMargin: '200px 0px' }
+		);
+		seen.observe( box );
+	} );
 
 	/* Formulario de contacto */
 	document.querySelectorAll( '.pa-contact-form' ).forEach( function ( form ) {

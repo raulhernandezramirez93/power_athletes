@@ -431,7 +431,35 @@ function pa_page_home(): string {
 				true,
 				'contained'
 			),
+			pa_block( 'power-athletes/athletes' ),
+			pa_block( 'power-athletes/google-reviews' ),
+			pa_block( 'power-athletes/instagram' ),
 			pa_cta( '¿Hablamos de tu objetivo?', 'Cuéntanos tu caso y te ayudamos a encontrar el servicio que mejor se adapta a ti.', array( 'Contactar', '/contacto/' ), null, pa_img( 'zona-fuerza' ) ),
+		)
+	);
+}
+
+function pa_page_deportistas(): string {
+	return implode(
+		"\n\n",
+		array(
+			pa_block(
+				'power-athletes/athletes',
+				array(
+					'mode'  => 'all',
+					'title' => 'Nuestros deportistas',
+					'text'  => 'Conoce a los deportistas que confían en Power Athletes para su preparación física y rendimiento deportivo.',
+				)
+			),
+			pa_block(
+				'power-athletes/cta',
+				array(
+					'title'        => '¿Quieres llevar tu rendimiento al siguiente nivel?',
+					'primaryLabel' => 'CONTACTA CON NOSOTROS',
+					'primaryUrl'   => '/contacto/',
+					'className'    => 'is-style-azul',
+				)
+			),
 		)
 	);
 }
@@ -1146,6 +1174,7 @@ function pa_demo_pages(): array {
 	}
 	$pages += array(
 		'quienes-somos'          => array( 'Quiénes somos', '', 'pa_page_quienes_somos', 'Quiénes somos: centro de preparación física en Valencia', 'Power Athletes es un centro de preparación física en Valencia especializado en rendimiento deportivo. Conoce nuestra filosofía, el equipo y las instalaciones.' ),
+		'deportistas'            => array( 'Deportistas', '', 'pa_page_deportistas', 'Nuestros deportistas', 'Conoce a los deportistas que confían en Power Athletes para su preparación física y rendimiento deportivo en Valencia.' ),
 		'contacto'               => array( 'Contacto', '', 'pa_page_contacto', 'Contacto', 'Escríbenos para hablar de tu objetivo o solicitar una visita al centro de Power Athletes en Valencia. Te responderemos lo antes posible.' ),
 		'aviso-legal'            => array(
 			'Aviso legal',
