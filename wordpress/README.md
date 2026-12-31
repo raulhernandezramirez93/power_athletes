@@ -70,20 +70,14 @@ una sección "Clubes que confían en nosotros", Deportistas queda antes y Reseñ
 La portada (destacados) y `/deportistas/` (todos) leen de `pa_athletes()`. En el listado se destaca, publica u oculta
 con un clic. Los filtros salen de las disciplinas que tienen deportistas publicados.
 
-**Reseñas e Instagram salen de los plugins de la web, sin claves** (`inc/plugin-sources.php`, solo lectura). El estado
-se ve en *Ajustes › Power Athletes*.
-- **Widgets for Google Reviews** (Trustindex, probado con 15.2): media y total de la ficha conectada y hasta 10 reseñas,
-  de la más reciente a la más antigua. Respeta las reseñas ocultas y el filtro del plugin. En la versión gratuita las
-  reseñas nuevas se descargan a mano desde *My Reviews*. Usar 15.1 o posterior: las anteriores tienen un fallo de
-  seguridad (CVE-2026-110708).
-- **Spotlight - Social Media Feeds** (probado con 1.9.0): las cuatro últimas publicaciones de la cuenta, sin historias,
-  con las miniaturas locales de Spotlight. Spotlight solo actualiza las cuentas que tienen un feed creado: no hay que
-  borrarlo aunque no se use en ninguna página. Con varias cuentas se usa la de la URL de Instagram de Ajustes.
+**Reseñas de Google sin claves** (`inc/plugin-sources.php`, solo lectura): salen del plugin Widgets for Google Reviews
+(Trustindex, probado con 15.2): media y total de la ficha conectada y hasta 10 reseñas, de la más reciente a la más
+antigua. Respeta las reseñas ocultas y el filtro del plugin. En la versión gratuita las reseñas nuevas se descargan a
+mano desde *My Reviews*. Usar 15.1 o posterior: las anteriores tienen un fallo de seguridad (CVE-2026-110708).
 
-**Alternativa con claves**, solo si el plugin correspondiente no tiene contenido:
-
-**Google** (`inc/google-reviews.php`): Places API (New). Hacen falta una clave de API y el Place ID, en
-*Ajustes › Power Athletes* (la clave también puede ir en `wp-config.php` como `PA_GOOGLE_API_KEY`).
+Alternativa con clave, solo si el plugin no tiene contenido (`inc/google-reviews.php`): Places API (New). Hacen falta
+una clave de API y el Place ID, en *Ajustes › Power Athletes* (la clave también puede ir en `wp-config.php` como
+`PA_GOOGLE_API_KEY`).
 - Google prohíbe guardar en caché valoraciones y reseñas, así que se piden desde el servidor cuando el visitante
   llega al bloque. Cada carga es una consulta facturable, con un máximo diario configurable (30 por defecto).
 - La API devuelve como mucho 5 reseñas; el resto se ve en la ficha con el botón.
@@ -92,10 +86,16 @@ se ve en *Ajustes › Power Athletes*.
 - [Atribución](https://developers.google.com/maps/documentation/places/web-service/policies) y
   [usos permitidos en el EEE](https://cloud.google.com/terms/maps-platform/eea-places-api-permitted-uses).
 
-**Instagram** (`inc/instagram.php`): Instagram API con inicio de sesión en Instagram (cuenta profesional, permiso
-`instagram_business_basic`). Se pega el token en *Ajustes › Power Athletes*. WP-Cron lee las publicaciones cada hora,
-guarda miniaturas de 640 px en `uploads/pa-instagram` y renueva el token cada semana. Si falla, se mantienen las
-últimas publicaciones hasta 7 días.
+**Instagram** (`inc/instagram.php`): API oficial con un token de la cuenta (tiene que ser profesional), que se pega en
+*Ajustes › Power Athletes*, donde están los pasos. WP-Cron lee las publicaciones cada hora y guarda miniaturas de 640 px
+en `uploads/pa-instagram`. Si falla, se mantienen las últimas publicaciones hasta 7 días.
+- Las apps creadas desde finales de 2026 solo tienen el
+  [inicio de sesión unificado](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/migration-guide):
+  `graph.facebook.com`, permiso `instagram_basic`. No hay renovación; si la configuración de Meta pone caducidad, hay que
+  generar otro token.
+- Los tokens de apps anteriores (empiezan por `IG`) siguen funcionando con `graph.instagram.com` y se renuevan solos.
+- Si Meta no devuelve la cuenta asignada, se escribe su ID en Ajustes. Con varias cuentas se usa la de la URL de
+  Instagram de Ajustes.
 
 Sin contenido, estos bloques no se muestran a los visitantes; los editores ven un aviso.
 

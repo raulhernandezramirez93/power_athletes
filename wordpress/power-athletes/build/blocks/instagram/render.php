@@ -9,7 +9,7 @@
 defined( 'ABSPATH' ) || exit;
 
 $a     = $attributes;
-$ready = '' !== pa_instagram_username() || '' !== pa_instagram_token();
+$ready = '' !== pa_instagram_token();
 $posts = pa_instagram_posts();
 $body  = pa_instagram_render( $posts );
 if ( ! $body ) {
