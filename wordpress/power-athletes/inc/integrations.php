@@ -77,6 +77,11 @@ add_action(
 				false
 			);
 		}
+		$instagram = get_option( 'pa_instagram_token', array() );
+		if ( ! empty( $instagram['token'] ) ) {
+			$instagram['account'] = preg_replace( '/\D/', '', (string) ( $in['instagram_account'] ?? '' ) );
+			update_option( 'pa_instagram_token', $instagram, false );
+		}
 
 		// Comprueba las dos conexiones y deja el resultado para mostrarlo.
 		$notes = array();
@@ -119,20 +124,18 @@ function pa_integrations_status(): array {
 			? __( 'Widgets for Google Reviews está activo, pero no tiene ninguna ficha conectada con reseñas descargadas.', 'power-athletes' )
 			: __( 'Instala y conecta el plugin Widgets for Google Reviews.', 'power-athletes' );
 	}
-	$posts = pa_spotlight_posts();
-	if ( $posts ) {
-		/* translators: 1: cuenta, 2: número de publicaciones */
-		$instagram = sprintf( __( 'Conectado con Spotlight: @%1$s, %2$d publicaciones en la web.', 'power-athletes' ), pa_spotlight_username(), count( $posts ) );
-	} elseif ( pa_instagram_posts() ) {
-		$instagram = __( 'Conectado con token de Instagram.', 'power-athletes' );
+	$feed = pa_instagram_feed();
+	if ( ! pa_instagram_token() ) {
+		$instagram = __( 'Falta el token de acceso. Pégalo más abajo.', 'power-athletes' );
+	} elseif ( $feed['error'] ) {
+		$instagram = __( 'La última conexión con Instagram ha fallado:', 'power-athletes' ) . ' ' . $feed['error'];
 	} else {
-		$instagram = pa_spotlight_active()
-			? __( 'Spotlight está activo, pero aún no ha importado publicaciones con foto. Necesita una cuenta conectada y un feed creado con ella.', 'power-athletes' )
-			: __( 'Instala y conecta el plugin Spotlight - Social Media Feeds.', 'power-athletes' );
+		/* translators: 1: cuenta, 2: número de publicaciones, 3: hace cuánto */
+		$instagram = $feed['synced'] ? sprintf( __( 'Conectado: @%1$s, %2$d publicaciones en la web. Actualizado hace %3$s (se hace cada hora).', 'power-athletes' ), $feed['username'], count( $feed['posts'] ), human_time_diff( $feed['synced'] ) ) : __( 'Aún no se ha podido leer la cuenta.', 'power-athletes' );
 	}
 	return array(
 		array( __( 'Google', 'power-athletes' ), $data || pa_google_ready(), $google, pa_trustindex_active() ? admin_url( 'admin.php?page=wp-reviews-plugin-for-google/settings.php' ) : '' ),
-		array( __( 'Instagram', 'power-athletes' ), (bool) pa_instagram_posts(), $instagram, pa_spotlight_active() ? admin_url( 'admin.php?page=spotlight-instagram' ) : '' ),
+		array( __( 'Instagram', 'power-athletes' ), pa_instagram_posts() && ! $feed['error'], $instagram, '' ),
 	);
 }
 
@@ -143,7 +146,6 @@ function pa_integrations_settings_section(): void {
 	$g     = pa_google_settings();
 	$const = defined( 'PA_GOOGLE_API_KEY' ) && PA_GOOGLE_API_KEY;
 	$token = pa_instagram_token();
-	$feed  = pa_instagram_feed();
 	$notes = get_transient( 'pa_integrations_notes_' . get_current_user_id() );
 	delete_transient( 'pa_integrations_notes_' . get_current_user_id() );
 	$saved = static fn( $secret ) => $secret ? sprintf( /* translators: %s: final de la clave */ __( 'Guardada (termina en %s)', 'power-athletes' ), substr( $secret, -4 ) ) : '';
@@ -153,7 +155,7 @@ function pa_integrations_settings_section(): void {
 	<?php foreach ( is_array( $notes ) ? $notes : array() as [ $type, $text ] ) : ?>
 		<div class="notice notice-<?php echo esc_attr( $type ); ?> inline"><p><?php echo esc_html( $text ); ?></p></div>
 	<?php endforeach; ?>
-	<p><?php esc_html_e( 'Los bloques usan las cuentas que ya tienes conectadas en estos dos plugins, sin claves. Si no hay nada que mostrar, los visitantes no ven el bloque.', 'power-athletes' ); ?></p>
+	<p><?php esc_html_e( 'Las reseñas salen del plugin Widgets for Google Reviews, sin claves. Instagram se conecta aquí con un token. Si no hay nada que mostrar, los visitantes no ven el bloque.', 'power-athletes' ); ?></p>
 	<table class="form-table" role="presentation">
 		<?php foreach ( pa_integrations_status() as [ $name, $ok, $text, $link ] ) : ?>
 			<tr>
@@ -166,13 +168,45 @@ function pa_integrations_settings_section(): void {
 			</tr>
 		<?php endforeach; ?>
 	</table>
-	<details<?php echo $notes || $token || $g['api_key'] ? ' open' : ''; ?>>
-	<summary style="cursor:pointer"><strong><?php esc_html_e( 'Opcional: enlace a la ficha y conexión con claves, sin plugins', 'power-athletes' ); ?></strong></summary>
-	<p><?php esc_html_e( 'Las claves solo se usan si el plugin correspondiente no tiene contenido. Nunca se envían al navegador de los visitantes.', 'power-athletes' ); ?></p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" autocomplete="off">
 		<input type="hidden" name="action" value="pa_integrations">
 		<?php wp_nonce_field( 'pa_integrations' ); ?>
-		<h3><?php esc_html_e( 'Google', 'power-athletes' ); ?></h3>
+		<h3><?php esc_html_e( 'Instagram', 'power-athletes' ); ?></h3>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><label for="pa-ig-token"><?php esc_html_e( 'Token de acceso', 'power-athletes' ); ?></label></th>
+				<td>
+					<input class="regular-text" type="password" id="pa-ig-token" name="instagram_token" autocomplete="new-password" placeholder="<?php echo esc_attr( $saved( $token ) ); ?>">
+					<?php if ( $token ) : ?>
+						<label><input type="checkbox" name="instagram_forget" value="1"> <?php esc_html_e( 'Desconectar', 'power-athletes' ); ?></label>
+					<?php endif; ?>
+					<p class="description"><?php esc_html_e( 'El token solo se usa desde el servidor. Para conseguirlo:', 'power-athletes' ); ?></p>
+					<ol class="description">
+						<li><?php esc_html_e( 'La cuenta de Instagram tiene que ser profesional (empresa o creador).', 'power-athletes' ); ?></li>
+						<li>
+							<?php
+							printf(
+								/* translators: %s: enlace a Meta for Developers */
+								esc_html__( 'En %s, crea una app dentro de un portfolio comercial, con el caso de uso de Instagram (gestionar mensajes y contenido).', 'power-athletes' ),
+								'<a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener">developers.facebook.com/apps</a>'
+							);
+							?>
+						</li>
+						<li><?php esc_html_e( 'Personaliza ese caso de uso, abre "API setup with Unified login" y crea una configuración con el permiso instagram_basic.', 'power-athletes' ); ?></li>
+						<li><?php esc_html_e( 'Pulsa "Add account" e invita a la cuenta. Acéptalo desde la web de Instagram, en Configuración › Permisos de sitios web › Aplicaciones y sitios web › Invitaciones de evaluador.', 'power-athletes' ); ?></li>
+						<li><?php esc_html_e( 'Pulsa "Generate token", copia el token (solo se enseña una vez) y pégalo aquí.', 'power-athletes' ); ?></li>
+					</ol>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><label for="pa-ig-account"><?php esc_html_e( 'ID de la cuenta (opcional)', 'power-athletes' ); ?></label></th>
+				<td><input class="regular-text" type="text" inputmode="numeric" id="pa-ig-account" name="instagram_account" value="<?php echo esc_attr( get_option( 'pa_instagram_token', array() )['account'] ?? '' ); ?>">
+				<p class="description"><?php esc_html_e( 'Solo hace falta si, al guardar, la web avisa de que Meta no indica la cuenta. Es un número, no el @usuario.', 'power-athletes' ); ?></p></td>
+			</tr>
+		</table>
+		<details<?php echo $g['api_key'] ? ' open' : ''; ?>>
+		<summary style="cursor:pointer"><strong><?php esc_html_e( 'Google: enlace a la ficha y conexión con clave (opcional)', 'power-athletes' ); ?></strong></summary>
+		<p><?php esc_html_e( 'La clave solo se usa si Widgets for Google Reviews no tiene contenido. Nunca se envía al navegador de los visitantes.', 'power-athletes' ); ?></p>
 		<table class="form-table" role="presentation">
 			<tr>
 				<th scope="row"><label for="pa-g-key"><?php esc_html_e( 'Clave de API (Places API New)', 'power-athletes' ); ?></label></th>
@@ -213,34 +247,8 @@ function pa_integrations_settings_section(): void {
 				</p></td>
 			</tr>
 		</table>
-		<h3><?php esc_html_e( 'Instagram', 'power-athletes' ); ?></h3>
-		<table class="form-table" role="presentation">
-			<tr>
-				<th scope="row"><label for="pa-ig-token"><?php esc_html_e( 'Token de acceso', 'power-athletes' ); ?></label></th>
-				<td>
-					<input class="regular-text" type="password" id="pa-ig-token" name="instagram_token" autocomplete="new-password" placeholder="<?php echo esc_attr( $saved( $token ) ); ?>">
-					<?php if ( $token ) : ?>
-						<label><input type="checkbox" name="instagram_forget" value="1"> <?php esc_html_e( 'Desconectar', 'power-athletes' ); ?></label>
-					<?php endif; ?>
-					<p class="description"><?php esc_html_e( 'La cuenta debe ser profesional (empresa o creador). En developers.facebook.com, crea una app con "Instagram API con inicio de sesión en Instagram" y genera el token de la cuenta (permiso instagram_business_basic). La web lo renueva sola.', 'power-athletes' ); ?></p>
-					<?php if ( $token ) : ?>
-						<p>
-							<?php
-							echo $feed['synced']
-								/* translators: 1: cuenta, 2: hace cuánto */
-								? esc_html( sprintf( __( 'Cuenta: @%1$s. Última actualización hace %2$s (se hace cada hora).', 'power-athletes' ), $feed['username'], human_time_diff( $feed['synced'] ) ) )
-								: esc_html__( 'Aún no se ha podido leer la cuenta.', 'power-athletes' );
-							?>
-						</p>
-						<?php if ( $feed['error'] ) : ?>
-							<p style="color:#b32d2e"><?php echo esc_html( $feed['error'] ); ?></p>
-						<?php endif; ?>
-					<?php endif; ?>
-				</td>
-			</tr>
-		</table>
+		</details>
 		<?php submit_button( __( 'Guardar y comprobar conexiones', 'power-athletes' ) ); ?>
 	</form>
-	</details>
 	<?php
 }

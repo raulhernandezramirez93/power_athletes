@@ -1,10 +1,13 @@
 <?php
 /**
- * Últimas publicaciones de Instagram. Salen del plugin Spotlight si tiene la
- * cuenta conectada (inc/plugin-sources.php). Si no, de la API oficial (Instagram
- * API con inicio de sesión en Instagram), solo desde el servidor.
+ * Últimas publicaciones de Instagram. Salen de la API oficial, solo desde
+ * el servidor. Se admiten los dos tipos de token de Meta:
+ *  - Inicio de sesión unificado (apps creadas desde finales de 2026):
+ *    graph.facebook.com. No hay renovación: si caduca, se genera otro.
+ *  - Inicio de sesión con Instagram (apps anteriores, el token empieza por
+ *    "IG"): graph.instagram.com, renovado cada semana.
  *
- * Con la API, cada hora se leen las publicaciones y se guarda una miniatura cuadrada en
+ * Cada hora se leen las publicaciones y se guarda una miniatura cuadrada en
  * uploads/pa-instagram, así el navegador del visitante no conecta con
  * Instagram y las fotos pesan poco. Lo que se borra en Instagram se borra aquí
  * en la siguiente actualización.
@@ -43,10 +46,6 @@ function pa_instagram_feed(): array {
  * últimas durante 7 días.
  */
 function pa_instagram_posts(): array {
-	$posts = pa_spotlight_posts();
-	if ( $posts ) {
-		return $posts;
-	}
 	$feed = pa_instagram_feed();
 	return pa_instagram_token() && $feed['synced'] > time() - WEEK_IN_SECONDS ? $feed['posts'] : array();
 }
@@ -59,18 +58,11 @@ function pa_instagram_user_from_url( string $url ): string {
 }
 
 /**
- * Usuario conectado, en Spotlight o con token.
- */
-function pa_instagram_username(): string {
-	return pa_spotlight_username() ?: pa_instagram_feed()['username'];
-}
-
-/**
  * URL del perfil: la de Ajustes o la de la cuenta conectada.
  */
 function pa_instagram_url(): string {
 	$url  = pa_settings()['instagram'];
-	$user = pa_instagram_username();
+	$user = pa_instagram_feed()['username'];
 	return $url ?: ( $user ? 'https://www.instagram.com/' . rawurlencode( $user ) . '/' : '' );
 }
 
@@ -78,17 +70,25 @@ function pa_instagram_url(): string {
  * Nombre de la cuenta, con @.
  */
 function pa_instagram_account(): string {
-	$user = pa_instagram_username() ?: pa_instagram_user_from_url( pa_settings()['instagram'] );
+	$user = pa_instagram_feed()['username'] ?: pa_instagram_user_from_url( pa_settings()['instagram'] );
 	return $user ? '@' . $user : '';
 }
 
 /**
- * Llamada a graph.instagram.com.
+ * ¿El token es del inicio de sesión con Instagram (apps antiguas)?
+ */
+function pa_instagram_is_legacy( string $token ): bool {
+	return str_starts_with( $token, 'IG' );
+}
+
+/**
+ * Llamada a la API que corresponde al token.
  *
  * @return array|WP_Error
  */
 function pa_instagram_get( string $path, array $args ) {
-	$response = wp_remote_get( add_query_arg( array_map( 'rawurlencode', $args ), 'https://graph.instagram.com/' . $path ), array( 'timeout' => 10 ) );
+	$host     = pa_instagram_is_legacy( $args['access_token'] ) ? 'https://graph.instagram.com/' : 'https://graph.facebook.com/v27.0/';
+	$response = wp_remote_get( add_query_arg( array_map( 'rawurlencode', $args ), $host . $path ), array( 'timeout' => 10 ) );
 	if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
 		return new WP_Error( 'pa_instagram', pa_http_error( $response ) );
 	}
@@ -97,11 +97,12 @@ function pa_instagram_get( string $path, array $args ) {
 }
 
 /**
- * Los tokens caducan a los 60 días: se renuevan una vez por semana.
+ * Los tokens de apps antiguas caducan a los 60 días: se renuevan una vez por
+ * semana. Los del inicio de sesión unificado no tienen renovación.
  */
 function pa_instagram_renew_token(): void {
 	$saved = get_option( 'pa_instagram_token', array() );
-	if ( empty( $saved['token'] ) || ( $saved['renewed'] ?? 0 ) > time() - WEEK_IN_SECONDS ) {
+	if ( empty( $saved['token'] ) || ! pa_instagram_is_legacy( $saved['token'] ) || ( $saved['renewed'] ?? 0 ) > time() - WEEK_IN_SECONDS ) {
 		return;
 	}
 	$data = pa_instagram_get(
@@ -164,6 +165,52 @@ function pa_instagram_thumb( string $id, string $url ): string {
 }
 
 /**
+ * Cuenta de Instagram del token.
+ *
+ * @return array|WP_Error id (ruta de la API) y username.
+ */
+function pa_instagram_me( string $token ) {
+	$args = array(
+		'fields'       => 'username',
+		'access_token' => $token,
+	);
+	if ( pa_instagram_is_legacy( $token ) ) {
+		$me = pa_instagram_get( 'me', $args );
+		return is_wp_error( $me ) ? $me : array( 'id' => 'me' ) + $me;
+	}
+
+	// Meta puede devolver la lista vacía si la app y la cuenta son del mismo
+	// portfolio: en ese caso se usa el ID escrito en Ajustes.
+	$ids = array_filter( array( (string) ( get_option( 'pa_instagram_token', array() )['account'] ?? '' ) ) );
+	if ( ! $ids ) {
+		$list = pa_instagram_get( 'me/assigned_instagram_accounts', array( 'access_token' => $token ) );
+		if ( is_wp_error( $list ) ) {
+			return $list;
+		}
+		$ids = array_filter( array_map( static fn( $row ) => preg_replace( '/\D/', '', (string) ( $row['id'] ?? '' ) ), is_array( $list['data'] ?? null ) ? $list['data'] : array() ) );
+	}
+	if ( ! $ids ) {
+		return new WP_Error( 'pa_instagram', __( 'El token es válido, pero Meta no indica qué cuenta tiene asignada. Escribe el ID de la cuenta de Instagram y vuelve a guardar.', 'power-athletes' ) );
+	}
+
+	// Con varias cuentas, la del perfil escrito en Ajustes.
+	$own   = pa_instagram_user_from_url( pa_settings()['instagram'] );
+	$found = null;
+	foreach ( array_slice( $ids, 0, 10 ) as $id ) {
+		$account = pa_instagram_get( $id, $args );
+		if ( is_wp_error( $account ) ) {
+			$found = $found ?? $account;
+			continue;
+		}
+		$account['id'] = $id;
+		if ( ! $found || is_wp_error( $found ) || 0 === strcasecmp( $own, (string) ( $account['username'] ?? '' ) ) ) {
+			$found = $account;
+		}
+	}
+	return $found;
+}
+
+/**
  * Lee las últimas publicaciones y actualiza lo guardado.
  *
  * @return true|WP_Error
@@ -175,10 +222,10 @@ function pa_instagram_sync() {
 	pa_instagram_renew_token();
 	$token = pa_instagram_token();
 	$feed  = pa_instagram_feed();
-	$me    = pa_instagram_get( 'me', array( 'fields' => 'username', 'access_token' => $token ) );
+	$me    = pa_instagram_me( $token );
 	// Se piden más de cuatro por si alguna no trae imagen.
 	$media = is_wp_error( $me ) ? $me : pa_instagram_get(
-		'me/media',
+		$me['id'] . '/media',
 		array(
 			'fields'       => 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp',
 			'limit'        => '12',
@@ -269,19 +316,13 @@ function pa_instagram_render( array $posts ): string {
 	[ , $base ] = pa_instagram_dir();
 	$html       = '';
 	foreach ( $posts as $post ) {
-		$images = $post['images'] ?? array( 640 => $base . '/' . $post['file'] );
-		$srcset = array();
-		foreach ( $images as $width => $src ) {
-			$srcset[] = esc_url( $src ) . ' ' . (int) $width . 'w';
-		}
 		$kind  = $post['reel'] ? __( 'Reel', 'power-athletes' ) : __( 'Publicación', 'power-athletes' );
 		$label = $kind . ( $post['caption'] ? ': ' . $post['caption'] : ( $post['date'] ? ' ' . wp_date( get_option( 'date_format' ), $post['date'] ) : '' ) );
 		$html .= sprintf(
-			'<li data-reveal><a class="ig-post" href="%s" target="_blank" rel="noopener noreferrer" aria-label="%s"><img src="%s" srcset="%s" sizes="(max-width: 767px) 50vw, 300px" alt="" width="640" height="640" loading="lazy" decoding="async">%s</a></li>',
+			'<li data-reveal><a class="ig-post" href="%s" target="_blank" rel="noopener noreferrer" aria-label="%s"><img src="%s" alt="" width="640" height="640" loading="lazy" decoding="async">%s</a></li>',
 			esc_url( $post['link'] ),
 			esc_attr( $label . ' ' . __( '(se abre en una pestaña nueva)', 'power-athletes' ) ),
-			esc_url( end( $images ) ),
-			esc_attr( implode( ', ', $srcset ) ),
+			esc_url( $base . '/' . $post['file'] ),
 			$post['reel'] ? '<span class="ig-post__reel">' . pa_icon( 'reel' ) . '</span>' : ''
 		);
 	}

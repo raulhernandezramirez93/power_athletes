@@ -1,20 +1,14 @@
 <?php
 /**
- * Reseñas e Instagram a partir de los plugins que ya tienen la cuenta
- * conectada, sin claves:
- *  - Widgets for Google Reviews (Trustindex): sus reseñas descargadas.
- *  - Spotlight - Social Media Feeds: sus publicaciones importadas.
+ * Reseñas del plugin Widgets for Google Reviews (Trustindex), sin claves.
  *
- * Solo se lee lo que guardan, nunca se modifica ni se tocan sus tokens. Si un
- * plugin no está activo o cambia de formato, el bloque queda sin contenido.
- * Probado con Widgets for Google Reviews 15.2 y Spotlight 1.9.0.
+ * Solo se lee lo que guarda, nunca se modifica. Si el plugin no está activo o
+ * cambia de formato, el bloque queda sin contenido. Probado con la 15.2.
  *
  * @package power-athletes
  */
 
 defined( 'ABSPATH' ) || exit;
-
-/* --- Widgets for Google Reviews ------------------------------------------- */
 
 function pa_trustindex_active(): bool {
 	return class_exists( 'TrustindexPlugin_google', false );
@@ -143,115 +137,4 @@ function pa_trustindex_url(): string {
 	} catch ( Throwable $e ) {
 		return '';
 	}
-}
-
-/* --- Spotlight ------------------------------------------------------------ */
-
-function pa_spotlight_active(): bool {
-	return defined( 'SL_INSTA' );
-}
-
-/**
- * Cuenta conectada en Spotlight. Si hay varias, la del perfil de Ajustes.
- */
-function pa_spotlight_username(): string {
-	if ( ! pa_spotlight_active() ) {
-		return '';
-	}
-	$ids   = get_posts(
-		array(
-			'post_type'   => 'sl-insta-account',
-			'post_status' => 'any',
-			'numberposts' => 20,
-			'orderby'     => 'ID',
-			'order'       => 'ASC',
-			'fields'      => 'ids',
-		)
-	);
-	$users = array_values( array_filter( array_map( static fn( $id ) => (string) get_post_meta( $id, '_sli_username', true ), $ids ) ) );
-	$own   = pa_instagram_user_from_url( pa_settings()['instagram'] );
-	foreach ( $users as $user ) {
-		if ( 0 === strcasecmp( $user, $own ) ) {
-			return $user;
-		}
-	}
-	return $users[0] ?? '';
-}
-
-/**
- * Copias locales de una foto: ancho => URL. Se busca el archivo en la carpeta
- * actual porque Spotlight guarda direcciones completas, que dejan de servir al
- * cambiar de dominio.
- */
-function pa_spotlight_images( int $post_id ): array {
-	$up     = wp_upload_dir( null, false );
-	$thumbs = get_post_meta( $post_id, '_sli_thumbnails', true );
-	$images = array();
-	foreach ( is_array( $thumbs ) ? $thumbs : array() as $url ) {
-		$file = is_string( $url ) ? 'spotlight-insta/' . wp_basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ) : '';
-		$path = $up['basedir'] . '/' . $file;
-		$size = $file && is_file( $path ) ? wp_getimagesize( $path ) : false;
-		if ( $size ) {
-			$images[ $size[0] ] = $up['baseurl'] . '/' . $file;
-		}
-	}
-	ksort( $images );
-	return $images;
-}
-
-/**
- * Últimas publicaciones de la cuenta, sin historias.
- */
-function pa_spotlight_posts(): array {
-	$user = pa_spotlight_username();
-	if ( '' === $user ) {
-		return array();
-	}
-	$items = get_posts(
-		array(
-			'post_type'   => 'sl-insta-media',
-			'numberposts' => 12, // Alguna puede no tener foto todavía.
-			'meta_key'    => '_sli_timestamp', // phpcs:ignore WordPress.DB.SlowDBQuery
-			'orderby'     => 'meta_value',
-			'order'       => 'DESC',
-			'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery
-				array(
-					'key'   => '_sli_media_username',
-					'value' => $user,
-				),
-				array(
-					'relation' => 'OR',
-					array(
-						'key'     => '_sli_product_type',
-						'value'   => 'STORY',
-						'compare' => '!=',
-					),
-					array(
-						'key'     => '_sli_product_type',
-						'compare' => 'NOT EXISTS',
-					),
-				),
-			),
-		)
-	);
-	$posts = array();
-	foreach ( $items as $item ) {
-		$link   = (string) get_post_meta( $item->ID, '_sli_permalink', true );
-		$images = pa_spotlight_images( $item->ID );
-		if ( ! $link || ! $images || get_post_meta( $item->ID, '_sli_is_story', true ) ) {
-			continue;
-		}
-		$time    = get_post_meta( $item->ID, '_sli_timestamp', true );
-		$posts[] = array(
-			'link'    => $link,
-			'images'  => $images,
-			'reel'    => 'VIDEO' === get_post_meta( $item->ID, '_sli_media_type', true ) || str_contains( $link, '/reel/' ),
-			'caption' => wp_html_excerpt( sanitize_text_field( (string) get_post_meta( $item->ID, '_sli_caption', true ) ), 120, '…' ),
-			'date'    => is_numeric( $time ) ? (int) $time : (int) strtotime( (string) $time ),
-		);
-		if ( count( $posts ) >= PA_IG_COUNT ) {
-			break;
-		}
-	}
-	return $posts;
 }
